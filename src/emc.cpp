@@ -28,7 +28,7 @@ EMC::EMC(const char file[])
 	{
 		path p;
 		fgets(buf, 1024, fp);
-		sscanf(buf, "%lf%lf%lf%lf%lf%lf%s", &p.start[0], &p.start[1], &p.start[2], &p.end[0], &p.end[1], &p.end[2], p.direct);
+		sscanf(buf, "%lf%lf%lf%lf%lf%lf%99s", &p.start[0], &p.start[1], &p.start[2], &p.end[0], &p.end[1], &p.end[2], p.direct);
 		pa.push_back(p);
 	}
 	fclose(fp);

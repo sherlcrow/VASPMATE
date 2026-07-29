@@ -86,7 +86,7 @@ void insert_kpath(Fl_Chart_SVMOD* chart)
 			break;
 		char name[1024];
 		double x = 0;
-		sscanf(buf, "%s%lf", name, &x);
+		sscanf(buf, "%1023s%lf", name, &x);
 		chart->add_label(x, name);
 	}
 	fclose(fp);

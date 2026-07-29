@@ -450,7 +450,7 @@ void INCAR_fix(char name[], vector<string> value)
 		fix += i == value.size() - 1 ? value[i] : value[i] + " ";
 	FILE* fp1 = fopen("INCAR", "r");
 	FILE* fp2 = fopen("Buf", "w");
-	char newline[50];
+	char newline[2048];
 	char buf1[1024];
 	char buf2[1024];
 	int exi = 0;
@@ -465,14 +465,14 @@ void INCAR_fix(char name[], vector<string> value)
 			fputs(buf1, fp2);
 		else
 		{
-			sprintf(newline, "%s = %s\n", name, fix.c_str());
+			snprintf(newline, sizeof(newline), "%s = %s\n", name, fix.c_str());
 			fputs(newline, fp2);
 			exi = 1;
 		}
 	}
 	if (!exi)
 	{
-		sprintf(newline, "%s = %s\n", name, fix.c_str());
+		snprintf(newline, sizeof(newline), "%s = %s\n", name, fix.c_str());
 		fputs(newline, fp2);
 	}
 	fclose(fp1);
@@ -572,7 +572,7 @@ void INCAR_remove(int argc, char* argv[])
 	if (fp1 == NULL)
 		return;
 	FILE* fp2 = fopen("Buf", "w");
-	char newline[50];
+	char newline[2048];
 	char buf1[1024];
 	char buf2[1024];
 	while (fgets(buf1, 1024, fp1) != NULL)
@@ -583,7 +583,7 @@ void INCAR_remove(int argc, char* argv[])
 				flag = 1;
 		if (flag)
 		{
-			sprintf(newline, "#%s", buf1);
+			snprintf(newline, sizeof(newline), "#%s", buf1);
 			fputs(newline, fp2);
 		}
 		else
@@ -653,6 +653,8 @@ void INCAR_append(int argc, char* argv[])
 
 void pcd_model(int argc, char* argv[])
 {
+	if (argc < 4)
+		return;
 	if (strcmp("--i", argv[1]) || strcmp("-pcd", argv[2]))
 		return;
 	if (!strcmp("-ik", argv[3]))

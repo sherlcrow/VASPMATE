@@ -1,4 +1,47 @@
 #include"acneb.h"
+
+static int copy_file(const char* source_file, const char* desti_file)
+{
+	FILE* fps = fopen(source_file, "rb");
+	if (fps == NULL)
+	{
+		printf("%s is open failed\n", source_file);
+		return -1;
+	}
+	FILE* fpd = fopen(desti_file, "wb");
+	if (fpd == NULL)
+	{
+		printf("%s is open failed\n", desti_file);
+		fclose(fps);
+		return -1;
+	}
+	char buf[4096];
+	size_t nread;
+	while ((nread = fread(buf, 1, sizeof(buf), fps)) > 0)
+		fwrite(buf, 1, nread, fpd);
+	fclose(fps);
+	fclose(fpd);
+	return 0;
+}
+
+// Copy at most len characters starting at offset off of src into dst,
+// clamped to the length of src and the size of dst.
+static void copy_field(char* dst, size_t dstsize, const char* src, size_t off, size_t len)
+{
+	size_t srclen = strlen(src);
+	if (off >= srclen)
+	{
+		dst[0] = '\0';
+		return;
+	}
+	if (len > srclen - off)
+		len = srclen - off;
+	if (len > dstsize - 1)
+		len = dstsize - 1;
+	memcpy(dst, src + off, len);
+	dst[len] = '\0';
+}
+
 double neb_similarity(const char name1[50], const char name2[50])
 {
 	//read file
@@ -75,7 +118,7 @@ void neb_Points(const char name1[50], const char name2[50], int N)
 		return;
 	}
 
-	char name[] = { 0 };
+	char name[64] = { 0 };
 	char str[256] = { 0 };
 	for (int j = 1; j <= N; j++)
 	{
@@ -155,26 +198,22 @@ void neb_Points(const char name1[50], const char name2[50], int N)
 		FILE* fp3 = fopen("POSCAR", "w");
 		savposcar(fp3, input3);
 		fclose(fp3);
-		sprintf(name, "0%d", j);
+		snprintf(name, sizeof(name), "0%d", j);
 		mkdir(name, S_IRUSR | S_IWUSR | S_IXUSR | S_IRWXO);
-		sprintf(str, "cp %s %s", "POSCAR", name);
-		system(str);
+		snprintf(str, sizeof(str), "%s/POSCAR", name);
+		copy_file("POSCAR", str);
 	}
 	mkdir("00", S_IRUSR | S_IWUSR | S_IXUSR | S_IRWXO);
-	sprintf(name, "0%d", N + 1);
+	snprintf(name, sizeof(name), "0%d", N + 1);
 	mkdir(name, S_IRUSR | S_IWUSR | S_IXUSR | S_IRWXO);
-	sprintf(str, "cp %s %s", name1, "00/POSCAR");
-	system(str);
-	sprintf(str, "cp %s %s", "ini.OUTCAR", "00/OUTCAR");
-	system(str);
-	char tmp1[50];
-	sprintf(tmp1, "%s/OUTCAR", name);
-	sprintf(str, "cp %s %s", "fin.OUTCAR", tmp1);
-	system(str);
-	char tmp2[50];
-	sprintf(tmp2, "%s/POSCAR", name);
-	sprintf(str, "cp %s %s", name2, tmp2);
-	system(str);
+	copy_file(name1, "00/POSCAR");
+	copy_file("ini.OUTCAR", "00/OUTCAR");
+	char tmp1[128];
+	snprintf(tmp1, sizeof(tmp1), "%s/OUTCAR", name);
+	copy_file("fin.OUTCAR", tmp1);
+	char tmp2[128];
+	snprintf(tmp2, sizeof(tmp2), "%s/POSCAR", name);
+	copy_file(name2, tmp2);
 	remove("POSCAR");
 }
 
@@ -184,24 +223,24 @@ int neb_data(int N)
 	int line = 0, l = 0, i = 0;
 	double d = 0.000000;
 	FILE* fp1, * fp2;
-	sprintf(find_str1, "%s", "energy  without entropy");
-	sprintf(find_str2, "%s", "projections on to tangent");
-	sprintf(find_str3, "%s", "NEB: distance to prev, next image");
-	sprintf(save3, "0.000000");
+	snprintf(find_str1, sizeof(find_str1), "%s", "energy  without entropy");
+	snprintf(find_str2, sizeof(find_str2), "%s", "projections on to tangent");
+	snprintf(find_str3, sizeof(find_str3), "%s", "NEB: distance to prev, next image");
+	snprintf(save3, sizeof(save3), "0.000000");
 	fp2 = fopen("neb.dat", "w");
 	fprintf(fp2, "Number    Distance      Energy     Relative Energy     Force\n");
 	for (int j = 0; j <= N; j++)
 	{
-		sprintf(path, "0%d/OUTCAR", j);
+		snprintf(path, sizeof(path), "0%d/OUTCAR", j);
 		fp1 = fopen(path, "r");
 		if (fp1 == NULL)
 		{
-			printf("%s is open fail!\n");
+			printf("%s is open fail!\n", path);
 			return -1;
 		}
 		if (j == 0 || j == N)
 		{
-			sprintf(save2, "    0.000000");
+			snprintf(save2, sizeof(save2), "    0.000000");
 		}
 		while (fgets(file_str, sizeof(file_str), fp1))
 		{
@@ -209,20 +248,20 @@ int neb_data(int N)
 			if (strstr(file_str, find_str1))
 			{
 				l = line;
-				sprintf(save_str1, "%s", file_str);
-				strncpy(save1, save_str1 + 29, 15);
+				snprintf(save_str1, sizeof(save_str1), "%s", file_str);
+				copy_field(save1, sizeof(save1), save_str1, 29, 15);
 			}
 			if (strstr(file_str, find_str2))
 			{
 				i = line;
-				sprintf(save_str2, "%s", file_str);
-				strncpy(save2, save_str2 + 59, 12);
+				snprintf(save_str2, sizeof(save_str2), "%s", file_str);
+				copy_field(save2, sizeof(save2), save_str2, 59, 12);
 			}
 			if (strstr(file_str, find_str3))
 			{
-				sprintf(save_str3, "%s", file_str);
-				strncpy(save3, save_str3 + 53, 24);
-				strncpy(save4, save_str3 + 65, 12);
+				snprintf(save_str3, sizeof(save_str3), "%s", file_str);
+				copy_field(save3, sizeof(save3), save_str3, 53, 24);
+				copy_field(save4, sizeof(save4), save_str3, 65, 12);
 			}
 		}
 		if (j == N)
@@ -235,7 +274,7 @@ int neb_data(int N)
 		}
 		if (j == 0)
 		{
-			sprintf(save, save1);
+			snprintf(save, sizeof(save), "%s", save1);
 		}
 		fprintf(fp2, "   %d      %.6lf   %.6lf      %.6lf        %.6lf\n", j, d, atof(save1), atof(save1) - atof(save), atof(save2));
 	}
@@ -249,6 +288,12 @@ int neb_movie(int N)
 	const char* name[] = { "00/POSCAR", "01/CONTCAR", "02/CONTCAR", "03/CONTCAR", "04/CONTCAR", "05/CONTCAR", "06/CONTCAR", "07/CONTCAR" };
 	const char* name0[] = { "00/POSCAR", "01/POSCAR", "02/POSCAR", "03/POSCAR", "04/POSCAR", "05/POSCAR", "06/POSCAR", "07/POSCAR" };
 	char path[50], find_str1[100], find_str2[100], save_str1[100], save_str2[100], save1[50], save2[50], file_str[1024];
+	const int max_images = (int)(sizeof(name) / sizeof(name[0])) - 1;
+	if (N > max_images)
+	{
+		printf("Too many NEB images (%d), at most %d are supported\n", N, max_images);
+		return -1;
+	}
 	POSCAR input;
 	FILE* fp1, * fp2;
 	fp2 = fopen("movie.xyz", "w");
@@ -258,11 +303,11 @@ int neb_movie(int N)
 		return -1;
 	}
 	int line = 0, l = 0, i = 0;
-	sprintf(find_str1, "%s", "energy  without entropy");
-	sprintf(find_str2, "%s", "FORCES: max atom");
+	snprintf(find_str1, sizeof(find_str1), "%s", "energy  without entropy");
+	snprintf(find_str2, sizeof(find_str2), "%s", "FORCES: max atom");
 	for (int j = 0; j <= N; j++)
 	{
-		sprintf(path, "0%d/OUTCAR", j);
+		snprintf(path, sizeof(path), "0%d/OUTCAR", j);
 		fp1 = fopen(path, "r");
 		if (fp1 == NULL)
 		{
@@ -300,14 +345,14 @@ int neb_movie(int N)
 			if (strstr(file_str, find_str1))
 			{
 				l = line;
-				sprintf(save_str1, "%s", file_str);
-				strncpy(save1, save_str1 + 29, 15);
+				snprintf(save_str1, sizeof(save_str1), "%s", file_str);
+				copy_field(save1, sizeof(save1), save_str1, 29, 15);
 			}
 			if (strstr(file_str, find_str2))
 			{
 				i = line;
-				sprintf(save_str2, "%s", file_str);
-				strncpy(save2, save_str2 + 25, 14);
+				snprintf(save_str2, sizeof(save_str2), "%s", file_str);
+				copy_field(save2, sizeof(save2), save_str2, 25, 14);
 			}
 		}
 		fprintf(fp2, "F=%lf    E=%lf\n", atof(save2), atof(save1));
@@ -328,6 +373,11 @@ int neb_movie(int N)
 
 void neb(int argc, char* argv[])
 {
+	if (argc < 3)
+	{
+		printf("Usage: VASPMATE --neb -sim|-ins|-out\n");
+		return;
+	}
 	if (!strcmp(argv[2], "-sim"))
 	{
 		double d;

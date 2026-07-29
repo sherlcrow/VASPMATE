@@ -505,7 +505,7 @@ void Fl_Chart_SVMOD::read(const char name[1024])
 					free(x);
 					free(y);
 				}
-				sprintf(line_name, "LINE %d", numb);
+				snprintf(line_name, sizeof(line_name), "LINE %d", numb);
 				col = 0;
 				linestyle = 0;
 				linewidth = 2;
@@ -541,7 +541,7 @@ void Fl_Chart_SVMOD::read(const char name[1024])
 					free(y);
 					free(r);
 				}
-				sprintf(line_name, "LINE %d", numb);
+				snprintf(line_name, sizeof(line_name), "LINE %d", numb);
 				col = 0;
 				linestyle = 0;
 				linewidth = 2;

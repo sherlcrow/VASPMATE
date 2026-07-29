@@ -517,7 +517,7 @@ void EIGENVAL::TranEigenToFermiSurface(double efermi, string LORBIT, vector<vect
 		for (int j = 0; j < pos.typenum[i]; j++)
 		{
 			char elem[20];
-			sprintf(elem, "%s%d", pos.elemsym[i], j + 1);
+			snprintf(elem, sizeof(elem), "%s%d", pos.elemsym[i], j + 1);
 			elemlabel.push_back(elem);
 		}
 	}
