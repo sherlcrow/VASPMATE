@@ -35,7 +35,7 @@ string write_INCAR(int argc, char* argv[])
 		if (i != argc - 1)
 			filename += "_";
 	}
-	FILE* fp = fopen(filename.c_str(), "w");
+	FILE* fp = open_file(filename.c_str(), "w");
 	for (int i = 2; i < argc; i++)
 	{
 		if (!strcmp(argv[i], "stc") || !strcmp(argv[i], "sst")) {
@@ -448,17 +448,12 @@ void INCAR_fix(char name[], vector<string> value)
 	string fix = "";
 	for (int i = 0; i < value.size(); i++)
 		fix += i == value.size() - 1 ? value[i] : value[i] + " ";
-	FILE* fp1 = fopen("INCAR", "r");
-	FILE* fp2 = fopen("Buf", "w");
+	FILE* fp1 = open_file("INCAR", "r");
+	FILE* fp2 = open_file("Buf", "w");
 	char newline[50];
 	char buf1[1024];
 	char buf2[1024];
 	int exi = 0;
-	if (fp1 == NULL)
-	{
-		printf("INCAR IS NOT EXIST!\n");
-		return;
-	}
 	while (fgets(buf1, 1024, fp1) != NULL)
 	{
 		if (strstr(buf1, name) == NULL)
@@ -477,8 +472,8 @@ void INCAR_fix(char name[], vector<string> value)
 	}
 	fclose(fp1);
 	fclose(fp2);
-	FILE* fp3 = fopen("INCAR", "w");
-	FILE* fp4 = fopen("Buf", "r");
+	FILE* fp3 = open_file("INCAR", "w");
+	FILE* fp4 = open_file("Buf", "r");
 	while (fgets(buf2, 1024, fp4) != NULL)
 	{
 		fputs(buf2, fp3);
@@ -533,10 +528,8 @@ void INCAR_delete(int argc, char* argv[])
 	vector<string> keyword;
 	for (int i = 2; i < argc; i++)
 		keyword.push_back(argv[i]);
-	FILE* fp1 = fopen("INCAR", "r");
-	if (fp1 == NULL)
-		return;
-	FILE* fp2 = fopen("Buf", "w");
+	FILE* fp1 = open_file("INCAR", "r");
+	FILE* fp2 = open_file("Buf", "w");
 	char buf1[1024];
 	char buf2[1024];
 	while (fgets(buf1, 1024, fp1) != NULL)
@@ -550,8 +543,8 @@ void INCAR_delete(int argc, char* argv[])
 	}
 	fclose(fp1);
 	fclose(fp2);
-	FILE* fp3 = fopen("INCAR", "w");
-	FILE* fp4 = fopen("Buf", "r");
+	FILE* fp3 = open_file("INCAR", "w");
+	FILE* fp4 = open_file("Buf", "r");
 	while (fgets(buf2, 1024, fp4) != NULL)
 	{
 		fputs(buf2, fp3);
@@ -568,10 +561,8 @@ void INCAR_remove(int argc, char* argv[])
 	vector<string> keyword;
 	for (int i = 2; i < argc; i++)
 		keyword.push_back(argv[i]);
-	FILE* fp1 = fopen("INCAR", "r");
-	if (fp1 == NULL)
-		return;
-	FILE* fp2 = fopen("Buf", "w");
+	FILE* fp1 = open_file("INCAR", "r");
+	FILE* fp2 = open_file("Buf", "w");
 	char newline[50];
 	char buf1[1024];
 	char buf2[1024];
@@ -591,8 +582,8 @@ void INCAR_remove(int argc, char* argv[])
 	}
 	fclose(fp1);
 	fclose(fp2);
-	FILE* fp3 = fopen("INCAR", "w");
-	FILE* fp4 = fopen("Buf", "r");
+	FILE* fp3 = open_file("INCAR", "w");
+	FILE* fp4 = open_file("Buf", "r");
 	while (fgets(buf2, 1024, fp4) != NULL)
 	{
 		fputs(buf2, fp3);
@@ -636,9 +627,7 @@ void INCAR_append(int argc, char* argv[])
 		printf("Input parameter may be error!\n");
 		return;
 	}
-	FILE* fp = fopen("INCAR", "at+");
-	if (fp == NULL)
-		return;
+	FILE* fp = open_file("INCAR", "at+");
 	for (int i = 0; i < keyword.size(); i++)
 	{
 		fprintf(fp, "%s = ", keyword[i]);

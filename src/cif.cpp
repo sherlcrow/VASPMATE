@@ -348,7 +348,7 @@ void TranCIFToPOSCAR(const char _cif[],const char _poscar[])
 	TranCellToVec(cif);
 	POSCAR pos;
 	TranCifToPOS(cif, pos);
-	FILE* fp2 = fopen(_poscar, "w");
+	FILE* fp2 = open_file(_poscar, "w");
 	savposcar(fp2, pos);
 	printf("Written %s file!\n", _poscar);
 	fclose(fp);
@@ -367,13 +367,13 @@ void TranVecToBox(double vec[3][3], double info[6])
 
 void TranPOSCARToCIF(const char _poscar[], const char _cif[])
 {
-	FILE* _fp = fopen(_poscar, "r");
+	FILE* _fp = open_file(_poscar, "r");
 	POSCAR pos;
 	readposcar(_fp, pos);
 	fclose(_fp);
 	double info[6];
 	TranVecToBox(pos.vec, info);
-	FILE* fp = fopen(_cif, "w");
+	FILE* fp = open_file(_cif, "w");
 	fprintf(fp, "data_created_by_VASPMATE\n");
 	fprintf(fp, "_audit_creation_date          %s %s\n",__DATE__,__TIME__);
 	fprintf(fp, "_pd_phase_name                     'CIF files'\n");

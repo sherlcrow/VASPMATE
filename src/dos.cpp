@@ -125,7 +125,7 @@ vector<int> TranArgvToAtomIndex(int argc, char* argv[], int nant[], int typenum[
 	if (label == NULL)
 		return num;
 	char select_file[] = "SELECT_ATOMS_LIST";
-	FILE* fp = fopen(select_file, "w");
+	FILE* fp = open_file(select_file, "w");
 	fprintf(fp, "ATOMS_ID ATOM_LABEL  X_POSITION   Y_POSITION   Z_POSITION   SELECTED?\n");
 	for (int i = 0; i < nant[0]; i++)
 		fprintf(fp, "	%d	%s	%lf	%lf	%lf	%s\n", i + 1, elemlabel[i].c_str(), xyz[i][0], xyz[i][1], xyz[i][2], select[i].c_str());
@@ -533,7 +533,7 @@ void DOS::readDoscar(int ISPIN, int LORBIT)
 
 double DOS::fermi_energy()
 {
-	FILE* fp1 = fopen("Fermi_Energy", "w");
+	FILE* fp1 = open_file("Fermi_Energy", "w");
 	fprintf(fp1, "		#The Fermi_Energy is read from DOSCAR.The data in TODS.dat has shifted efermi to 0 ev.\n");
 	fprintf(fp1, "		%lf", this->efermi);
 	fclose(fp1);
@@ -543,8 +543,8 @@ double DOS::fermi_energy()
 
 void DOS::TDos()
 {
-	FILE* fp = fopen("TDOS.dat", "w");
-	FILE* _fp = fopen("ITDOS.dat", "w");
+	FILE* fp = open_file("TDOS.dat", "w");
+	FILE* _fp = open_file("ITDOS.dat", "w");
 	string ISPIN = GetInfoINCAR("ISPIN");
 	if (ISPIN.length() == 0 || atoi(ISPIN.c_str()) == 1)
 	{
@@ -603,8 +603,8 @@ void DOS::ADos(int num, const char elemlabel[], int headind, int ISPIN, int LORB
 			sprintf(file, "PDOS_%s%d.dat", elemlabel, num - headind);
 			sprintf(_file, "IPDOS_%s%d.dat", elemlabel, num - headind);
 		}
-		FILE* fp = fopen(file, "w");
-		FILE* _fp = fopen(_file, "w");
+		FILE* fp = open_file(file, "w");
+		FILE* _fp = open_file(_file, "w");
 		if (max_element <= 57)
 		{
 			fprintf(fp, "     #Energy           s          p          d          tot\n");
@@ -674,8 +674,8 @@ void DOS::ADos(int num, const char elemlabel[], int headind, int ISPIN, int LORB
 			sprintf(file, "PDOS_%s%d.dat", elemlabel, num - headind);
 			sprintf(_file, "IPDOS_%s%d.dat", elemlabel, num - headind);
 		}
-		FILE* fp = fopen(file, "w");
-		FILE* _fp = fopen(_file, "w");
+		FILE* fp = open_file(file, "w");
+		FILE* _fp = open_file(_file, "w");
 		if (max_element <= 57)
 		{
 			fprintf(fp, "     #Energy           s          py          pz          px         dxy        dyz         dz2         dxz         dx2       tot\n");
@@ -748,10 +748,10 @@ void DOS::ADos(int num, const char elemlabel[], int headind, int ISPIN, int LORB
 			sprintf(_file1, "IPDOS_%s%d_UP.dat", elemlabel, num - headind);
 			sprintf(_file2, "IPDOS_%s%d_DW.dat", elemlabel, num - headind);
 		}
-		FILE* fp1 = fopen(file1, "w");
-		FILE* fp2 = fopen(file2, "w");
-		FILE* _fp1 = fopen(_file1, "w");
-		FILE* _fp2 = fopen(_file2, "w");
+		FILE* fp1 = open_file(file1, "w");
+		FILE* fp2 = open_file(file2, "w");
+		FILE* _fp1 = open_file(_file1, "w");
+		FILE* _fp2 = open_file(_file2, "w");
 		if (max_element <= 57)
 		{
 			fprintf(fp1, "     #Energy           s          p          d          tot\n");
@@ -862,10 +862,10 @@ void DOS::ADos(int num, const char elemlabel[], int headind, int ISPIN, int LORB
 			sprintf(_file1, "IPDOS_%s%d_UP.dat", elemlabel, num - headind);
 			sprintf(_file2, "IPDOS_%s%d_DW.dat", elemlabel, num - headind);
 		}
-		FILE* fp1 = fopen(file1, "w");
-		FILE* fp2 = fopen(file2, "w");
-		FILE* _fp1 = fopen(_file1, "w");
-		FILE* _fp2 = fopen(_file2, "w");
+		FILE* fp1 = open_file(file1, "w");
+		FILE* fp2 = open_file(file2, "w");
+		FILE* _fp1 = open_file(_file1, "w");
+		FILE* _fp2 = open_file(_file2, "w");
 		if (max_element <= 57)
 		{
 			fprintf(fp1, "     #Energy           s          py          pz          px         dxy        dyz         dz2         dxz         dx2       tot  \n");
@@ -989,9 +989,9 @@ void DOS::EDos(vector<string> element, int typenum[], char elemsym[][3], int nan
 			if (ISPIN == 1 && LORBIT == 10)
 			{
 				sprintf(file[i], "PDOS_%s.dat", elemsym[i]);
-				FILE* fp = fopen(file[i], "w");
+				FILE* fp = open_file(file[i], "w");
 				sprintf(_file[i], "IPDOS_%s.dat", elemsym[i]);
-				FILE* _fp = fopen(_file[i], "w");
+				FILE* _fp = open_file(_file[i], "w");
 				if (max_element <= 57)
 				{
 					fprintf(fp, "     #Energy           s          p          d          tot\n");
@@ -1060,9 +1060,9 @@ void DOS::EDos(vector<string> element, int typenum[], char elemsym[][3], int nan
 			if (ISPIN == 1 && LORBIT == 11)
 			{
 				sprintf(file[i], "PDOS_%s.dat", elemsym[i]);
-				FILE* fp = fopen(file[i], "w");
+				FILE* fp = open_file(file[i], "w");
 				sprintf(_file[i], "IPDOS_%s.dat", elemsym[i]);
-				FILE* _fp = fopen(_file[i], "w");
+				FILE* _fp = open_file(_file[i], "w");
 				if (max_element <= 57)
 				{
 					fprintf(fp, "     #Energy           s          py          pz          px         dxy        dyz         dz2         dxz         dx2       tot  \n");
@@ -1131,13 +1131,13 @@ void DOS::EDos(vector<string> element, int typenum[], char elemsym[][3], int nan
 			if (ISPIN == 2 && LORBIT == 10)
 			{
 				sprintf(file1[i], "PDOS_%s_UP.dat", elemsym[i]);
-				FILE* fp1 = fopen(file1[i], "w");
+				FILE* fp1 = open_file(file1[i], "w");
 				sprintf(file2[i], "PDOS_%s_DW.dat", elemsym[i]);
-				FILE* fp2 = fopen(file2[i], "w");
+				FILE* fp2 = open_file(file2[i], "w");
 				sprintf(_file1[i], "IPDOS_%s_UP.dat", elemsym[i]);
-				FILE* _fp1 = fopen(_file1[i], "w");
+				FILE* _fp1 = open_file(_file1[i], "w");
 				sprintf(_file2[i], "IPDOS_%s_DW.dat", elemsym[i]);
-				FILE* _fp2 = fopen(_file2[i], "w");
+				FILE* _fp2 = open_file(_file2[i], "w");
 				if (max_element <= 57)
 				{
 					fprintf(fp1, "     #Energy           s          p          d          tot\n");
@@ -1260,13 +1260,13 @@ void DOS::EDos(vector<string> element, int typenum[], char elemsym[][3], int nan
 			if (ISPIN == 2 && LORBIT == 11)
 			{
 				sprintf(file1[i], "PDOS_%s_UP.dat", elemsym[i]);
-				FILE* fp1 = fopen(file1[i], "w");
+				FILE* fp1 = open_file(file1[i], "w");
 				sprintf(file2[i], "PDOS_%s_DW.dat", elemsym[i]);
-				FILE* fp2 = fopen(file2[i], "w");
+				FILE* fp2 = open_file(file2[i], "w");
 				sprintf(_file1[i], "IPDOS_%s_UP.dat", elemsym[i]);
-				FILE* _fp1 = fopen(_file1[i], "w");
+				FILE* _fp1 = open_file(_file1[i], "w");
 				sprintf(_file2[i], "IPDOS_%s_DW.dat", elemsym[i]);
-				FILE* _fp2 = fopen(_file2[i], "w");
+				FILE* _fp2 = open_file(_file2[i], "w");
 				fprintf(fp1, "     #Energy           s          py          pz          px         dxy        dyz         dz2         dxz         dx2       tot  \n");
 				fprintf(_fp1, "     #Energy           s          py          pz          px         dxy        dyz         dz2         dxz         dx2       tot  \n");
 				fprintf(fp2, "     #Energy           s          py          pz          px         dxy        dyz         dz2         dxz         dx2       tot  \n");
@@ -1400,10 +1400,10 @@ void DOS::SDos(vector<int> num, string postfix, int max_element, int ISPIN, int 
 	{
 		char sum_file[50];
 		sprintf(sum_file, "PDOS_SUM_%s.dat", postfix.c_str());
-		FILE* fp = fopen(sum_file, "w");
+		FILE* fp = open_file(sum_file, "w");
 		char _sum_file[50];
 		sprintf(_sum_file, "IPDOS_SUM_%s.dat", postfix.c_str());
-		FILE* _fp = fopen(_sum_file, "w");
+		FILE* _fp = open_file(_sum_file, "w");
 		if (max_element <= 57)
 		{
 			fprintf(fp, "     #Energy           s          p          d          tot\n");
@@ -1473,10 +1473,10 @@ void DOS::SDos(vector<int> num, string postfix, int max_element, int ISPIN, int 
 	{
 		char sum_file[50];
 		sprintf(sum_file, "PDOS_SUM_%s.dat", postfix.c_str());
-		FILE* fp = fopen(sum_file, "w");
+		FILE* fp = open_file(sum_file, "w");
 		char _sum_file[50];
 		sprintf(_sum_file, "IPDOS_SUM_%s.dat", postfix.c_str());
-		FILE* _fp = fopen(_sum_file, "w");
+		FILE* _fp = open_file(_sum_file, "w");
 		if (max_element <= 57)
 		{
 			fprintf(fp, "     #Energy           s          py          pz          px         dxy        dyz         dz2         dxz         dx2       tot  \n");
@@ -1546,13 +1546,13 @@ void DOS::SDos(vector<int> num, string postfix, int max_element, int ISPIN, int 
 	{
 		char sum_file1[50], sum_file2[50], _sum_file1[50], _sum_file2[50];
 		sprintf(sum_file1, "PDOS_SUM_UP_%s.dat", postfix.c_str());
-		FILE* fp1 = fopen(sum_file1, "w");
+		FILE* fp1 = open_file(sum_file1, "w");
 		sprintf(sum_file2, "PDOS_SUM_DW_%s.dat", postfix.c_str());
-		FILE* fp2 = fopen(sum_file2, "w");
+		FILE* fp2 = open_file(sum_file2, "w");
 		sprintf(_sum_file1, "IPDOS_SUM_UP_%s.dat", postfix.c_str());
-		FILE* _fp1 = fopen(_sum_file1, "w");
+		FILE* _fp1 = open_file(_sum_file1, "w");
 		sprintf(_sum_file2, "IPDOS_SUM_UP_%s.dat", postfix.c_str());
-		FILE* _fp2 = fopen(_sum_file2, "w");
+		FILE* _fp2 = open_file(_sum_file2, "w");
 		if (max_element <= 57)
 		{
 			fprintf(fp1, "     #Energy           s          p          d          tot\n");
@@ -1676,13 +1676,13 @@ void DOS::SDos(vector<int> num, string postfix, int max_element, int ISPIN, int 
 	{
 		char sum_file1[50], sum_file2[50], _sum_file1[50], _sum_file2[50];
 		sprintf(sum_file1, "PDOS_SUM_UP_%s.dat", postfix.c_str());
-		FILE* fp1 = fopen(sum_file1, "w");
+		FILE* fp1 = open_file(sum_file1, "w");
 		sprintf(sum_file2, "PDOS_SUM_DW_%s.dat", postfix.c_str());
-		FILE* fp2 = fopen(sum_file2, "w");
+		FILE* fp2 = open_file(sum_file2, "w");
 		sprintf(_sum_file1, "IPDOS_SUM_UP_%s.dat", postfix.c_str());
-		FILE* _fp1 = fopen(_sum_file1, "w");
+		FILE* _fp1 = open_file(_sum_file1, "w");
 		sprintf(_sum_file2, "IPDOS_SUM_UP_%s.dat", postfix.c_str());
-		FILE* _fp2 = fopen(_sum_file2, "w");
+		FILE* _fp2 = open_file(_sum_file2, "w");
 		if (max_element <= 57)
 		{
 			fprintf(fp1, "     #Energy           s          py          pz          px         dxy        dyz         dz2         dxz         dx2       tot  \n");
@@ -1846,7 +1846,7 @@ void DOS::ODos(vector<vector<string> > ind, vector<vector<string> > orb, vector<
 	for (int i = 0; i < data.size(); i++)
 		data[i].resize(this->NEDOS);
 	vector<string> title;
-	FILE* fp = fopen("PDOS_USER.dat", "w");
+	FILE* fp = open_file("PDOS_USER.dat", "w");
 	fprintf(fp, "	#Energy");
 	//Symbol [1 2 s][3-5 s px py][6-10 all]... 
 	// 1&2_s 3-5_s&px&py 6-10_all
@@ -1949,7 +1949,7 @@ void DOS::ODos(vector<vector<string> > ind, vector<vector<string> > orb, vector<
 
 void DOS::BandCenter(vector<int> num, string atomid, int max_element, int ISPIN, int LORBIT)
 {
-	FILE* fp = fopen("Band_Center", "w");
+	FILE* fp = open_file("Band_Center", "w");
 	if (ISPIN == 1 && LORBIT == 10)
 	{
 		if (max_element <= 57)

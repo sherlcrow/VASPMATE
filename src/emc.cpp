@@ -86,7 +86,7 @@ void EMC::get_emc_kpath(const char file[])
 	vector<int> weight;
 	vector<vector<double> > irr_coor;
 	int* imesh = ir_reciprocal_mesh(file, 0, kspacing, ikmesh, NULL, const_cast<char*>("kv"), weight, irr_coor);
-	FILE* fp1 = fopen("EMCKPT", "w");
+	FILE* fp1 = open_file("EMCKPT", "w");
 	fprintf(fp1, "%c	%lf	%d	%d	# Parameters to Generate KPOINTS (Don't Edit This Line)\n", ikmesh, kspacing, irr_coor.size(), fit_point, task);
 	fprintf(fp1, "	%d\n", irr_coor.size() + fit_point * task);
 	fprintf(fp1, "Reciprocal lattice\n");
@@ -202,7 +202,7 @@ vector<vector<double> > EMC::fitting(double efermi)
 
 void EMC::write_emc(int cbm, int vbm)
 {
-	FILE* fp = fopen("Effective_Mass", "w");
+	FILE* fp = open_file("Effective_Mass", "w");
 	fprintf(fp, "+ -------------------Summary------------------- +\n");
 	fprintf(fp, "Fitting Point: %d\n", fit_point);
 	fprintf(fp, "Band Index:            LUMO = %d	HOMO = %d\n", cbm, vbm);

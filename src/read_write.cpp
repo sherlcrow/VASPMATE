@@ -2,7 +2,19 @@
 #include<vector>
 #include<algorithm>
 #include<iostream>
+#include<errno.h>
 using std::vector;
+
+FILE* open_file(const char path[], const char mode[])
+{
+	FILE* fp = fopen(path, mode);
+	if (fp == NULL)
+	{
+		fprintf(stderr, "ERROR: cannot open file \"%s\" (mode \"%s\"): %s\n", path, mode, strerror(errno));
+		exit(1);
+	}
+	return fp;
+}
 
 void has_vacuum_slab_or_not(POSCAR pos, bool has_vacuum_slab[3])
 {
@@ -504,6 +516,7 @@ int readposcar(FILE* fp,
 	int    iat;                                    // index of atoms
 	double x, y, z;
 	char   fx, fy, fz;
+	int    parse_error = 0;
 
 	iline = 0;
 	nant[0] = 0;
@@ -513,7 +526,7 @@ int readposcar(FILE* fp,
 	iflg = 0;
 	iat = 0;
 	while (1) {                                       //loop each line to the end
-		fgets(tline, MAX_NCOLU, fp);             //Read one line
+		if (fgets(tline, MAX_NCOLU, fp) == NULL) break;  //Read one line, stop on error or end of file
 		iline++;                                  //move to next line 
 		if (feof(fp) != 0) break;                 //Check end of the file: yes exit loop
 
@@ -604,7 +617,7 @@ int readposcar(FILE* fp,
 				}
 				typenum[i] = atoi(elemnumstr[i]);
 				if (typenum[i] <= 0) {
-					printf("Error: found %i atom for ion type %i in CONTCAR (Line %i).\n",
+					fprintf(stderr, "ERROR: found %i atom for ion type %i in CONTCAR (Line %i).\n",
 						typenum[i], i + 1, iline);
 					fclose(fp); exit(1);
 				}
@@ -629,7 +642,11 @@ int readposcar(FILE* fp,
 			{
 				flag = 1; ifix = 1; iflg = 1;
 			}
-			else printf("Error with ifix and iflg!");
+			else
+			{
+				fprintf(stderr, "ERROR: unexpected coordinate mode \"%s\" (Line %i).\n", str, iline);
+				parse_error = 1;
+			}
 
 			continue;
 		}
@@ -646,7 +663,11 @@ int readposcar(FILE* fp,
 			{
 				iflg = 1;
 			}
-			else printf("Error with iflg!");
+			else
+			{
+				fprintf(stderr, "ERROR: unexpected coordinate mode \"%s\" (Line %i).\n", str, iline);
+				parse_error = 1;
+			}
 
 			flag = 1;     //Move to the next line 10 to read atomic position
 			continue;
@@ -671,7 +692,8 @@ int readposcar(FILE* fp,
 			continue;
 		}
 		else {
-			printf("Error with flag!");
+			fprintf(stderr, "ERROR: cannot interpret line %i of the structure file.\n", iline);
+			parse_error = 1;
 			continue;  //go to next line
 		}
 	} // End of while
@@ -688,7 +710,7 @@ int readposcar(FILE* fp,
 	// default direct coordinates
 	if (iflg == 1)
 		carts_to_direct(iflg, vec, xyz, nant);
-	return 0;
+	return parse_error;
 }
 
 int savposcar(FILE* fp, POSCAR poscar)
@@ -769,6 +791,7 @@ int readposcar(FILE* fp, POSCAR& poscar)
 	int    iat;                                    // index of atoms
 	double x, y, z;
 	char   fx, fy, fz;
+	int    parse_error = 0;
 
 	iline = 0;
 	poscar.nant[0] = 0;
@@ -778,7 +801,7 @@ int readposcar(FILE* fp, POSCAR& poscar)
 	poscar.iflg = 0;
 	iat = 0;
 	while (1) {                                       //loop each line to the end
-		fgets(tline, MAX_NCOLU, fp);             //Read one line
+		if (fgets(tline, MAX_NCOLU, fp) == NULL) break;  //Read one line, stop on error or end of file
 		iline++;                                  //move to next line 
 		if (feof(fp) != 0) break;                 //Check end of the file: yes exit loop
 
@@ -869,7 +892,7 @@ int readposcar(FILE* fp, POSCAR& poscar)
 				}
 				poscar.typenum[i] = atoi(elemnumstr[i]);
 				if (poscar.typenum[i] <= 0) {
-					printf("Error: found %i atom for ion type %i in CONTCAR (Line %i).\n",
+					fprintf(stderr, "ERROR: found %i atom for ion type %i in CONTCAR (Line %i).\n",
 						poscar.typenum[i], i + 1, iline);
 					fclose(fp); exit(1);
 				}
@@ -894,7 +917,11 @@ int readposcar(FILE* fp, POSCAR& poscar)
 			{
 				flag = 1; poscar.ifix = 1; poscar.iflg = 1;
 			}
-			else printf("Error with poscar.ifix and poscar.iflg!");
+			else
+			{
+				fprintf(stderr, "ERROR: unexpected coordinate mode \"%s\" (Line %i).\n", str, iline);
+				parse_error = 1;
+			}
 
 			continue;
 		}
@@ -911,7 +938,11 @@ int readposcar(FILE* fp, POSCAR& poscar)
 			{
 				poscar.iflg = 1;
 			}
-			else printf("Error with poscar.iflg!");
+			else
+			{
+				fprintf(stderr, "ERROR: unexpected coordinate mode \"%s\" (Line %i).\n", str, iline);
+				parse_error = 1;
+			}
 
 			flag = 1;     //Move to the next line 10 to read atomic position
 			continue;
@@ -936,7 +967,8 @@ int readposcar(FILE* fp, POSCAR& poscar)
 			continue;
 		}
 		else {
-			printf("Error with flag!");
+			fprintf(stderr, "ERROR: cannot interpret line %i of the structure file.\n", iline);
+			parse_error = 1;
 			continue;  //go to next line
 		}
 	} // End of while
@@ -953,7 +985,7 @@ int readposcar(FILE* fp, POSCAR& poscar)
 	// default direct coordinates
 	if (poscar.iflg == 1)
 		carts_to_direct(poscar.iflg, poscar.vec, poscar.xyz, poscar.nant);
-	return 0;
+	return parse_error;
 }
 
 int readposbin(FILE* fp,

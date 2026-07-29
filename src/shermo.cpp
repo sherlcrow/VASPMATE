@@ -153,7 +153,7 @@ int thermol::getrotsym(char pointgroup[6])
 
 void getthermol_data(thermol& th, vector<double> tot_wavenum, double E)
 {
-	FILE* fp = fopen("Thermol_Info.dat", "at+");
+	FILE* fp = open_file("Thermol_Info.dat", "at+");
 	//get private info
 	vector<thermol> separate(2); //trans rot
 	double p_pa = th.getp() * atm2Pa;
@@ -431,7 +431,7 @@ void shermo(int argc, char* argv[])
 	}
 	if (ilowfreq == 2)
 		printf("Grimme's entropy interpolation\n");
-	FILE* fp = fopen("Thermol_Info.dat", "w+");
+	FILE* fp = open_file("Thermol_Info.dat", "w+");
 	fprintf(fp, "			 ======== Thermo Energy Calculated by VASPMATE ========\n");
 	fprintf(fp, "				  =========== Calculate Inparameter =========\n");
 	fprintf(fp, "  Temperature(K): %lf\n", T);

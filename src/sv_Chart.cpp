@@ -306,7 +306,11 @@ void Fl_Chart_SVMOD::read(const char name[1024])
 	int label_font = FL_TIMES;
 	int label_size = 22;
 	FILE* input = fopen(name, "rb");
-	if (input == NULL)return;
+	if (input == NULL)
+	{
+		fprintf(stderr, "ERROR: cannot read chart file \"%s\"\n", name);
+		return;
+	}
 	while (fgets(line, 1024, input))
 	{
 		token = strtok(line, " \t\n\r\f");
@@ -615,7 +619,11 @@ void Fl_Chart_SVMOD::read(const char name[1024])
 void Fl_Chart_SVMOD::write(const char name[1024])
 {
 	FILE* output = fopen(name, "wb");
-	if (output == NULL)return;
+	if (output == NULL)
+	{
+		fprintf(stderr, "ERROR: cannot write chart file \"%s\"\n", name);
+		return;
+	}
 	fprintf(output, "TITLEX: %s\n", xlabel);
 	fprintf(output, "TITLEY: %s\n", ylabel);
 	fprintf(output, "TITLE_FONT: %d\n", title_font);

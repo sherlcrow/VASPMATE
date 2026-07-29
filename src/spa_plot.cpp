@@ -48,7 +48,7 @@ double get_Enthalpy_formation(vector<double> en)
 	FILE* fp = fopen("POSCAR", "r");
 	if (fp == NULL)
 	{
-		printf("POOSCAR IS NOT EXIST!\n");
+		fprintf(stderr, "ERROR: POSCAR IS NOT EXIST!\n");
 		return 0;
 	}
 	POSCAR pos;
@@ -77,7 +77,11 @@ void bound_fix(double& xmin, double& xmax, double& ymin, double& ymax)
 void insert_kpath(Fl_Chart_SVMOD* chart)
 {
 	FILE* fp = fopen("KLABELS", "r");
-	if (fp == NULL) return;
+	if (fp == NULL)
+	{
+		fprintf(stderr, "ERROR: KLABELS IS NOT EXIST!\n");
+		return;
+	}
 	char buf[1024];
 	fgets(buf, 1024, fp);
 	while (fgets(buf, 1024, fp))
@@ -95,7 +99,11 @@ void insert_kpath(Fl_Chart_SVMOD* chart)
 string convert_TDOS(const char file[], int ISPIN)
 {
 	FILE* fp = fopen(file, "r");
-	if (fp == NULL) return "";
+	if (fp == NULL)
+	{
+		fprintf(stderr, "ERROR: %s IS NOT EXIST!\n", file);
+		return "";
+	}
 	char buf[1024];
 	vector<double> Y_up;
 	vector<double> Y_dw;
@@ -146,7 +154,11 @@ string convert_TDOS(const char file[], int ISPIN)
 string convert_ADOS(const char file[])
 {
 	FILE* fp = fopen(file, "r");
-	if (fp == NULL) return "";
+	if (fp == NULL)
+	{
+		fprintf(stderr, "ERROR: %s IS NOT EXIST!\n", file);
+		return "";
+	}
 	char buf[1024];
 	string x_label;
 	vector<string> y_label;
@@ -205,7 +217,11 @@ string convert_ADOS(const char file_up[], const char file_dw[])
 	for (int i = 0; i < 2; i++)
 	{
 		FILE* fp = fopen(file[i].c_str(), "r");
-		if (fp == NULL)return "";
+		if (fp == NULL)
+		{
+			fprintf(stderr, "ERROR: %s IS NOT EXIST!\n", file[i].c_str());
+			return "";
+		}
 		char buf[1024];
 		while (fgets(buf, 1024, fp))
 		{
@@ -279,7 +295,11 @@ string convert_ADOS(const char file_up[], const char file_dw[])
 string convert_basic_band(const char file[], int ISPIN)
 {
 	FILE* fp = fopen(file, "r");
-	if (fp == NULL) return "";
+	if (fp == NULL)
+	{
+		fprintf(stderr, "ERROR: %s IS NOT EXIST!\n", file);
+		return "";
+	}
 	char buf[1024];
 	fgets(buf, 1024, fp);
 	fgets(buf, 1024, fp);
@@ -350,7 +370,11 @@ string convert_basic_band(const char file[], int ISPIN)
 string convert_fat_band(const char file[])
 {
 	FILE* fp = fopen(file, "r");
-	if (fp == NULL) return "";
+	if (fp == NULL)
+	{
+		fprintf(stderr, "ERROR: %s IS NOT EXIST!\n", file);
+		return "";
+	}
 	char buf[1024];
 	fgets(buf, 1024, fp);
 	char* p = strtok(buf, " \t\n\r\f");
