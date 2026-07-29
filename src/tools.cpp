@@ -382,10 +382,10 @@ void copy_file(const  char* target, const  char* source)
 	FILE* fp1 = fopen(source, "r");
 	if (fp1 == NULL)
 	{
-		printf("%s IS NOT EXIST!\n", target);
+		fprintf(stderr, "ERROR: %s IS NOT EXIST!\n", source);
 		return;
 	}
-	FILE* fp2 = fopen(target, "w");
+	FILE* fp2 = open_file(target, "w");
 	char buff[1024];
 	while (fgets(buff, 1024, fp1) != NULL)
 		fputs(buff, fp2);

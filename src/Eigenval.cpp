@@ -185,7 +185,7 @@ void EIGENVAL::TranEigenToXcrysden(set<int> select_band_index, double efermi)
 	if (ISPIN == 1)
 	{
 		const char XcrysFile[] = "FERMISURFACE.bxsf";
-		FILE* fp3 = fopen(XcrysFile, "w");
+		FILE* fp3 = open_file(XcrysFile, "w");
 		fprintf(fp3, " BEGIN_INFO\n");
 		fprintf(fp3, "   Fermi Energy:	%lf\n", efermi);
 		fprintf(fp3, " END_INFO\n");
@@ -242,7 +242,7 @@ void EIGENVAL::TranEigenToXcrysden(set<int> select_band_index, double efermi)
 		vector<set<int> > band_index = { band_index_up,band_index_dw };
 		for (int i = 0; i < 2; i++)
 		{
-			FILE* _fp = fopen(filename[i], "w");
+			FILE* _fp = open_file(filename[i], "w");
 			fprintf(_fp, " BEGIN_INFO\n");
 			fprintf(_fp, "   Fermi Energy:	%lf\n", efermi);
 			fprintf(_fp, " END_INFO\n");
@@ -522,14 +522,14 @@ void EIGENVAL::TranEigenToFermiSurface(double efermi, string LORBIT, vector<vect
 		}
 	}
 	char select_file[] = "SELECT_ATOMS_LIST";
-	FILE* fp3 = fopen(select_file, "w");
+	FILE* fp3 = open_file(select_file, "w");
 	fprintf(fp3, "ATOMS_ID ATOM_LABEL  X_POSITION   Y_POSITION   Z_POSITION   SELECTED?\n");
 	for (int i = 0; i < pos.nant[0]; i++)
 		fprintf(fp3, "	%d	%s	%lf	%lf	%lf	%s\n", i + 1, elemlabel[i].c_str(), pos.xyz[i][0], pos.xyz[i][1], pos.xyz[i][2], select[i].c_str());
 	fclose(fp3);
 	printf("Written %s file!\n", select_file);
 	char Select_file[] = "SELECT_ORBITS_LIST";
-	FILE* fp4 = fopen(Select_file, "w");
+	FILE* fp4 = open_file(Select_file, "w");
 	fprintf(fp4, "ORBITALS_ID  ORBITAL_LABEL  SELECTED?\n");
 	for (int i = 0; i < orbit.size(); i++)
 		fprintf(fp4, "   %2d            %3s            %s\n", i + 1, orbit[i].c_str(), (find(orb.begin(), orb.end(), orbit[i]) == orb.end() ? "F" : "T"));
@@ -597,7 +597,7 @@ void EIGENVAL::TranEigenToFermiSurface(double efermi, string LORBIT, vector<vect
 			cnt++;
 		}
 		const char FermiSurfFile[] = "FERMISURFACE.frmsf";
-		FILE* fp3 = fopen(FermiSurfFile, "w");
+		FILE* fp3 = open_file(FermiSurfFile, "w");
 		fprintf(fp3, "%d  %d  %d\n", mesh[0], mesh[1], mesh[2]);
 		fprintf(fp3, "1\n");
 		fprintf(fp3, "%d\n", (int)cal_band.size());
@@ -688,7 +688,7 @@ void EIGENVAL::TranEigenToFermiSurface(double efermi, string LORBIT, vector<vect
 		vector<set<int> > cal_band_tot = { cal_band_up,cal_band_dw };
 		for (int k = 0; k < 2; k++)
 		{
-			FILE* _fp = fopen(filename[k], "w");
+			FILE* _fp = open_file(filename[k], "w");
 			fprintf(_fp, "%d  %d  %d\n", mesh[0], mesh[1], mesh[2]);
 			fprintf(_fp, "1\n");
 			fprintf(_fp, "%d\n", (int)cal_band_tot[k].size());
@@ -780,8 +780,8 @@ void EIGENVAL::get3dband(vector<int> band_index, double efermi)
 		kpos_cartes[i][0] = kpos[i][0] * rec[0][0] + kpos[i][1] * rec[1][0] + kpos[i][2] * rec[2][0];
 		kpos_cartes[i][1] = kpos[i][0] * rec[0][1] + kpos[i][1] * rec[1][1] + kpos[i][2] * rec[2][1];
 	}
-	FILE* fpkx = fopen("KX.grd", "w");
-	FILE* fpky = fopen("KY.grd", "w");
+	FILE* fpkx = open_file("KX.grd", "w");
+	FILE* fpky = open_file("KY.grd", "w");
 	for (int i = 0; i < kpos.size(); i++)
 	{
 		fprintf(fpkx, " %lf\n", kpos_cartes[i][0]);
@@ -800,7 +800,7 @@ void EIGENVAL::get3dband(vector<int> band_index, double efermi)
 			vector<const char*> filename = { "BAND_HOMO.grd","BAND_LUMO.grd" };
 			for (int i = 0; i < 2; i++)
 			{
-				FILE* fp = fopen(filename[i], "w");
+				FILE* fp = open_file(filename[i], "w");
 				for (int j = 0; j < kpos.size(); j++)
 					fprintf(fp, "    %5lf\n", eigenvalue[0][j][ho_lu[i] - 1] - efermi);
 				fclose(fp);
@@ -815,7 +815,7 @@ void EIGENVAL::get3dband(vector<int> band_index, double efermi)
 			{
 				for (int i = 0; i < 2; i++)
 				{
-					FILE* fp = fopen(filename[k][i], "w");
+					FILE* fp = open_file(filename[k][i], "w");
 					for (int j = 0; j < kpos.size(); j++)
 						fprintf(fp, "    %5lf\n", eigenvalue[k][j][ho_lu[k][i] - 1] - efermi);
 					fclose(fp);
@@ -838,7 +838,7 @@ void EIGENVAL::get3dband(vector<int> band_index, double efermi)
 					tot_file[0] += to_string(band_index[i]) + "_UP.grd";
 					tot_file[1] += to_string(band_index[i]) + "_DW.grd";
 				}
-				FILE* fp = fopen(tot_file[k].c_str(), "w");
+				FILE* fp = open_file(tot_file[k].c_str(), "w");
 				for (int j = 0; j < kpos.size(); j++)
 					fprintf(fp, "    %5lf\n", eigenvalue[k][j][band_index[i] - 1] - efermi);
 				fclose(fp);
@@ -929,7 +929,7 @@ void EIGENVAL::getunfold()
 	}
 	for (int is = 0; is < nspin; is++)
 	{
-		FILE* fp1 = fopen(file[is].c_str(), "w");
+		FILE* fp1 = open_file(file[is].c_str(), "w");
 		for (int ik = 0; ik < nkpts - ibz_kpt; ik++)
 		{
 			get_overlap_G_single_kpt(npws(ik + ibz_kpt), gmesh[ik + ibz_kpt], index_G_primcell, ng, inv_tran);

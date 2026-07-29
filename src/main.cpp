@@ -826,9 +826,18 @@ int main(int argc, char* argv[])
 
 	if (!strcmp("--del", argv[1]))
 	{
-		FILE* fp1 = fopen(argv[2], "r");
+		if (argc < 5)
+		{
+			fprintf(stderr, "ERROR: usage: VASPMATE --del INPUT OUTPUT HEIGHT\n");
+			return 1;
+		}
+		FILE* fp1 = open_file(argv[2], "r");
 		POSCAR pos;
-		readposcar(fp1, pos);
+		if (readposcar(fp1, pos))
+		{
+			fclose(fp1);
+			return 1;
+		}
 		direct_to_carts(pos.iflg, pos.vec, pos.xyz, pos.nant);
 		fclose(fp1);
 		double h = atof(argv[4]);
@@ -846,14 +855,14 @@ int main(int argc, char* argv[])
 				}
 			}
 		}
-		FILE* fp2 = fopen(argv[3], "w");
+		FILE* fp2 = open_file(argv[3], "w");
 		savposcar(fp2, pos);
 		fclose(fp2);
 	}
 	if (!strcmp("--en", argv[1]))
 	{
 		double energy = get_energy();
-		FILE* fp = fopen("OUTCAR_ENERGY", "w");
+		FILE* fp = open_file("OUTCAR_ENERGY", "w");
 		fprintf(fp,"%lf\n",energy);
 		fclose(fp);
 	}
@@ -867,30 +876,34 @@ int main(int argc, char* argv[])
 	}
 	if (!strcmp("--vol", argv[1]))
 	{
-		const char file[1024] = "NULL";
-		if (argc == 1)
-			strcmp(file, "INPOS");
+		char file[1024];
+		if (argc == 2)
+			strcpy(file, "INPOS");
 		else
-			strcmp(file, argv[2]);
-		FILE* fp = fopen(file, "r");
+			strcpy(file, argv[2]);
+		FILE* fp = open_file(file, "r");
 		POSCAR pos;
-		readposcar(fp, pos);
+		int status = readposcar(fp, pos);
 		fclose(fp);
+		if (status)
+			return 1;
 		double vol = volume(pos.vec);
 		printf("%lf\n", vol);
 		return 0;
 	}
 	if (!strcmp("--atom", argv[1]))
 	{
-		const char file[1024] = "NULL";
-		if (argc == 1)
-			strcmp(file, "INPOS");
+		char file[1024];
+		if (argc == 2)
+			strcpy(file, "INPOS");
 		else
-			strcmp(file, argv[2]);
-		FILE* fp = fopen(file, "r");
+			strcpy(file, argv[2]);
+		FILE* fp = open_file(file, "r");
 		POSCAR pos;
-		readposcar(fp, pos);
+		int status = readposcar(fp, pos);
 		fclose(fp);
+		if (status)
+			return 1;
 		printf("%d\n", pos.nant[0]);
 		return 0;
 	}

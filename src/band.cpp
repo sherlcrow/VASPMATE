@@ -271,7 +271,7 @@ vector<double> BAND::getkpointsline(double vec[3][3])
 	}
 	for (int i = 1; i < kline.size(); i++)
 		kline[i] = kline[i - 1] + delta[i - 1];
-	FILE* fp1 = fopen("KLABELS", "w");
+	FILE* fp1 = open_file("KLABELS", "w");
 	fprintf(fp1, "K-Label    Coordinate of high-symmetry k-point in band-structure plots\n");
 	fprintf(fp1, "	%s	%lf\n", label[0].c_str(), kline[0]);
 	for (int i = 1; i < this->num_kpts / point; i++)
@@ -317,7 +317,7 @@ vector<double> BAND::hse_getkpointsline(int nkpts, vector<vector<double> > kcoor
 		}
 	}
 	fclose(fp);
-	FILE* _fp = fopen("KPOINTS", "r");
+	FILE* _fp = open_file("KPOINTS", "r");
 	char kbuf[1024];
 	fgets(kbuf, 1024, _fp);
 	fclose(_fp);
@@ -354,7 +354,7 @@ vector<double> BAND::hse_getkpointsline(int nkpts, vector<vector<double> > kcoor
 	}
 	for (int i = 1; i < kline.size(); i++)
 		kline[i] = kline[i - 1] + delta[i - 1];
-	FILE* fp1 = fopen("KLABELS", "w");
+	FILE* fp1 = open_file("KLABELS", "w");
 	fprintf(fp1, "K-Label    Coordinate of high-symmetry k-point in band-structure plots\n");
 	fprintf(fp1, "	%s	%lf\n", label[0].c_str(), kline[0]);
 	int cnt2 = 0;
@@ -378,9 +378,9 @@ void BAND::basicband(int ISPIN, vector<double> kline, double efermi)
 {
 	if (ISPIN == 1)
 	{
-		FILE* fp1 = fopen("BAND.dat", "w");
+		FILE* fp1 = open_file("BAND.dat", "w");
 		//label
-		FILE* fpk = fopen("KLABELS", "r");
+		FILE* fpk = open_file("KLABELS", "r");
 		int line = 0;
 		char buf[1024];
 		vector<double> dis;
@@ -421,7 +421,7 @@ void BAND::basicband(int ISPIN, vector<double> kline, double efermi)
 		}
 		fclose(fp1);
 		printf("Written BAND.dat file!\n");
-		FILE* fp2 = fopen("REFORMATTED_BAND.dat", "w");
+		FILE* fp2 = open_file("REFORMATTED_BAND.dat", "w");
 		fprintf(fp2, "#K-Path     Band-1    Band-2    Band-3    Band-4      ...     Band-n\n");
 		for (int i = 0; i < this->num_kpts; i++)
 		{
@@ -435,11 +435,11 @@ void BAND::basicband(int ISPIN, vector<double> kline, double efermi)
 	}
 	else if (ISPIN == 2)
 	{
-		FILE* fp1 = fopen("BAND.dat", "w");
+		FILE* fp1 = open_file("BAND.dat", "w");
 		fprintf(fp1, "#K-Path(1/A)         Spin-up(eV)   Spin-down(eV)\n");
 		fprintf(fp1, "# NKPTS & NBANDS:  %d  %d\n", this->num_kpts - this->start_point, this->num_bands);
 		//label
-		FILE* fpk = fopen("KLABELS", "r");
+		FILE* fpk = open_file("KLABELS", "r");
 		int line = 0;
 		char buf[1024];
 		vector<double> dis;
@@ -477,7 +477,7 @@ void BAND::basicband(int ISPIN, vector<double> kline, double efermi)
 		}
 		fclose(fp1);
 		printf("Written BAND.dat file!\n");
-		FILE* fp2_up = fopen("REFORMATTED_BAND_UP.dat", "w");
+		FILE* fp2_up = open_file("REFORMATTED_BAND_UP.dat", "w");
 		fprintf(fp2_up, "#K-Path     Band-1    Band-2    Band-3    Band-4      ...     Band-n\n");
 		for (int i = 0; i < this->num_kpts; i++)
 		{
@@ -488,7 +488,7 @@ void BAND::basicband(int ISPIN, vector<double> kline, double efermi)
 		}
 		fclose(fp2_up);
 		printf("Written REFORMATTED_BAND_UP.dat file!\n");
-		FILE* fp2_dw = fopen("REFORMATTED_BAND_DW.dat", "w");
+		FILE* fp2_dw = open_file("REFORMATTED_BAND_DW.dat", "w");
 		fprintf(fp2_dw, "#K-Path     Band-1    Band-2    Band-3    Band-4      ...     Band-n\n");
 		for (int i = 0; i < this->num_kpts; i++)
 		{
@@ -517,7 +517,7 @@ void BAND::Aband(int num, const char elemlabel[], int headind, int ISPIN, int LO
 			sprintf(file, "PBAND_A%d.dat", num);
 		else
 			sprintf(file, "PBAND_%s%d.dat", elemlabel, num - headind);
-		FILE* fp = fopen(file, "w");
+		FILE* fp = open_file(file, "w");
 		if (LORBIT == 10)
 		{
 			if (max_element <= 57)
@@ -663,8 +663,8 @@ void BAND::Aband(int num, const char elemlabel[], int headind, int ISPIN, int LO
 			sprintf(file1, "PBAND_%s%d_UP.dat", elemlabel, num - headind);
 			sprintf(file2, "PBAND_%s%d_DW.dat", elemlabel, num - headind);
 		}
-		FILE* fp1 = fopen(file1, "w");
-		FILE* fp2 = fopen(file2, "w");
+		FILE* fp1 = open_file(file1, "w");
+		FILE* fp2 = open_file(file2, "w");
 		if (LORBIT == 10)
 		{
 			if (max_element <= 57)
@@ -880,7 +880,7 @@ void BAND::Eband(vector<string> element, int typenum[], char elemsym[][3], int n
 				char(*file)[20];
 				file = new char[nant[0]][20];
 				sprintf(file[m], "PBAND_%s.dat", elemsym[m]);
-				FILE* fp = fopen(file[m], "w");
+				FILE* fp = open_file(file[m], "w");
 				if (LORBIT == 10)
 				{
 					if (max_element <= 57)
@@ -1055,9 +1055,9 @@ void BAND::Eband(vector<string> element, int typenum[], char elemsym[][3], int n
 			else if (ISPIN == 2)
 			{
 				sprintf(file1[m], "PBAND_%s_UP.dat", elemsym[m]);
-				FILE* fp1 = fopen(file1[m], "w");
+				FILE* fp1 = open_file(file1[m], "w");
 				sprintf(file2[m], "PBAND_%s_DW.dat", elemsym[m]);
-				FILE* fp2 = fopen(file2[m], "w");
+				FILE* fp2 = open_file(file2[m], "w");
 				if (LORBIT == 10)
 				{
 					if (max_element <= 57)
@@ -1318,7 +1318,7 @@ void BAND::Sband(vector<int> num, string postfix, int max_element, int ISPIN, in
 	{
 		char sum_file[50];
 		sprintf(sum_file, "PBAND_SUM_%s.dat", postfix.c_str());
-		FILE* fp = fopen(sum_file, "w");
+		FILE* fp = open_file(sum_file, "w");
 		if (LORBIT == 10)
 		{
 			if (max_element <= 57)
@@ -1495,9 +1495,9 @@ void BAND::Sband(vector<int> num, string postfix, int max_element, int ISPIN, in
 		char sum_file1[50];
 		char sum_file2[50];
 		sprintf(sum_file1, "PBAND_SUM_UP_%s.dat", postfix.c_str());
-		FILE* fp1 = fopen(sum_file1, "w");
+		FILE* fp1 = open_file(sum_file1, "w");
 		sprintf(sum_file2, "PBAND_SUM_DW_%s.dat", postfix.c_str());
-		FILE* fp2 = fopen(sum_file2, "w");
+		FILE* fp2 = open_file(sum_file2, "w");
 		if (LORBIT == 10)
 		{
 			if (max_element <= 57)
@@ -1752,7 +1752,7 @@ void BAND::Oband(vector<int> num, vector<int> orbit_ind, vector<double> kline, i
 	if (ISPIN == 1)
 	{
 		char file[] = "PBAND_SUM.dat";
-		FILE* fp = fopen(file, "w");
+		FILE* fp = open_file(file, "w");
 		fprintf(fp, "#K-Path          Energy      Orbital-Weight\n");
 		fprintf(fp, "# NKPTS & NBANDS:  %d  %d\n", this->num_kpts - this->start_point, this->num_bands);
 		for (int i = 0; i < this->num_bands; i++)
@@ -1799,7 +1799,7 @@ void BAND::Oband(vector<int> num, vector<int> orbit_ind, vector<double> kline, i
 	{
 		char file1[] = "PBAND_SUM_UP.dat";
 		char file2[] = "PBAND_SUM_DW.dat";
-		FILE* fp1 = fopen(file1, "w");
+		FILE* fp1 = open_file(file1, "w");
 		fprintf(fp1, "#K-Path          Energy      Orbital-Weight\n");
 		fprintf(fp1, "# NKPTS & NBANDS:  %d  %d\n", this->num_kpts - this->start_point, this->num_bands);
 		for (int i = 0; i < this->num_bands; i++)
@@ -1841,7 +1841,7 @@ void BAND::Oband(vector<int> num, vector<int> orbit_ind, vector<double> kline, i
 		printf("Written %s file!\n", file1);
 		string spa1 = convert_fat_band(file1);
 		printf("Written %s File!\n", spa1.c_str());
-		FILE* fp2 = fopen(file2, "w");
+		FILE* fp2 = open_file(file2, "w");
 		fprintf(fp2, "#K-Path          Energy      Orbital-Weight\n");
 		fprintf(fp2, "# NKPTS & NBANDS:  %d  %d\n", this->num_kpts - this->start_point, this->num_bands);
 		for (int i = 0; i < this->num_bands; i++)
@@ -1965,7 +1965,7 @@ vector<vector<int> > BAND::BandGap(int ISPIN, vector<double> kline, double eferm
 		ret.push_back(v);
 		if (!write)
 			return ret;
-		FILE* fp = fopen("BAND_GAP", "w");
+		FILE* fp = open_file("BAND_GAP", "w");
 		fprintf(fp, " ------------------------ Band Information -------------------------\n");
 		if (metal == 1)
 		{
@@ -2116,7 +2116,7 @@ vector<vector<int> > BAND::BandGap(int ISPIN, vector<double> kline, double eferm
 			return ret;
 		double band_gap_up = CBM_up - VBM_up;
 		double band_gap_dw = CBM_dw - VBM_dw;
-		FILE* fp = fopen("BAND_GAP", "w");
+		FILE* fp = open_file("BAND_GAP", "w");
 		fprintf(fp, " ------------------------ Band Information -------------------------\n");
 		if (metal_up == 1 || metal_dw == 1)
 		{
@@ -2625,14 +2625,14 @@ void BAND::getband(int argc, char* argv[])
 			}
 		}
 		char select_file[] = "SELECT_ATOMS_LIST";
-		FILE* fp1 = fopen(select_file, "w");
+		FILE* fp1 = open_file(select_file, "w");
 		fprintf(fp1, "ATOMS_ID ATOM_LABEL  X_POSITION   Y_POSITION   Z_POSITION   SELECTED?\n");
 		for (int i = 0; i < nant[0]; i++)
 			fprintf(fp1, "	%d	%s	%lf	%lf	%lf	%s\n", i + 1, elemlabel[i].c_str(), xyz[i][0], xyz[i][1], xyz[i][2], select[i].c_str());
 		fclose(fp1);
 		printf("Written %s file!\n", select_file);
 		char Select_file[] = "SELECT_ORBITS_LIST";
-		FILE* fp2 = fopen(Select_file, "w");
+		FILE* fp2 = open_file(Select_file, "w");
 		fprintf(fp2, "ORBITALS_ID  ORBITAL_LABEL  SELECTED?\n");
 		vector<int> orbit_ind;
 		vector<string> orbit;
@@ -2748,7 +2748,7 @@ void BAND::getband(int argc, char* argv[])
 			homo = info[0][0] - 1;
 			lumo = info[0][1] - 1;
 		}
-		FILE* fp1 = fopen("Effective_Mass", "at+");
+		FILE* fp1 = open_file("Effective_Mass", "at+");
 		fprintf(fp1, "+ -------------------Summary------------------- +\n");
 		fprintf(fp1, "Fitting Point: %d\n", fittint_point);
 		fprintf(fp1, "Band Index:            LUMO = %d	HOMO = %d\n", lumo + 1, homo + 1);

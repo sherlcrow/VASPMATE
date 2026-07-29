@@ -1,4 +1,12 @@
 #include"acneb.h"
+
+static void run_command(const char command[])
+{
+	int status = system(command);
+	if (status != 0)
+		fprintf(stderr, "ERROR: command \"%s\" failed with status %d\n", command, status);
+}
+
 double neb_similarity(const char name1[50], const char name2[50])
 {
 	//read file
@@ -152,29 +160,29 @@ void neb_Points(const char name1[50], const char name2[50], int N)
 				input3.xyz[i][2] = (input3.xyz[i][0] - input1.xyz[i][0]) / (input2.xyz[i][0] - input1.xyz[i][0]) * (input2.xyz[i][2] - input1.xyz[i][2]) + input1.xyz[i][2];
 			}
 		}
-		FILE* fp3 = fopen("POSCAR", "w");
+		FILE* fp3 = open_file("POSCAR", "w");
 		savposcar(fp3, input3);
 		fclose(fp3);
 		sprintf(name, "0%d", j);
 		mkdir(name, S_IRUSR | S_IWUSR | S_IXUSR | S_IRWXO);
 		sprintf(str, "cp %s %s", "POSCAR", name);
-		system(str);
+		run_command(str);
 	}
 	mkdir("00", S_IRUSR | S_IWUSR | S_IXUSR | S_IRWXO);
 	sprintf(name, "0%d", N + 1);
 	mkdir(name, S_IRUSR | S_IWUSR | S_IXUSR | S_IRWXO);
 	sprintf(str, "cp %s %s", name1, "00/POSCAR");
-	system(str);
+	run_command(str);
 	sprintf(str, "cp %s %s", "ini.OUTCAR", "00/OUTCAR");
-	system(str);
+	run_command(str);
 	char tmp1[50];
 	sprintf(tmp1, "%s/OUTCAR", name);
 	sprintf(str, "cp %s %s", "fin.OUTCAR", tmp1);
-	system(str);
+	run_command(str);
 	char tmp2[50];
 	sprintf(tmp2, "%s/POSCAR", name);
 	sprintf(str, "cp %s %s", name2, tmp2);
-	system(str);
+	run_command(str);
 	remove("POSCAR");
 }
 
@@ -188,7 +196,7 @@ int neb_data(int N)
 	sprintf(find_str2, "%s", "projections on to tangent");
 	sprintf(find_str3, "%s", "NEB: distance to prev, next image");
 	sprintf(save3, "0.000000");
-	fp2 = fopen("neb.dat", "w");
+	fp2 = open_file("neb.dat", "w");
 	fprintf(fp2, "Number    Distance      Energy     Relative Energy     Force\n");
 	for (int j = 0; j <= N; j++)
 	{
@@ -196,7 +204,8 @@ int neb_data(int N)
 		fp1 = fopen(path, "r");
 		if (fp1 == NULL)
 		{
-			printf("%s is open fail!\n");
+			fprintf(stderr, "ERROR: %s is open fail!\n", path);
+			fclose(fp2);
 			return -1;
 		}
 		if (j == 0 || j == N)

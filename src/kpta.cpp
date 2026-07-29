@@ -175,7 +175,7 @@ int* kpvf(_matrix rec, double kspac, int atom_num, char ikmesh, bool has_vacuum_
 
 void w_kpt(char ikmesh, int imesh[3])
 {
-	FILE* fp = fopen("NEWKPT", "w");
+	FILE* fp = open_file("NEWKPT", "w");
 	fprintf(fp, "Automatic mesh \n");
 	fprintf(fp, "0\n");
 	if (ikmesh == 'm' || ikmesh == 'M')
@@ -192,7 +192,7 @@ void E_ikppra(const char* file, char ikmesh, int ikppra)
 {
 	_matrix vec = GetVec(file);
 	_matrix rec = RecMat(vec);
-	FILE* fp = fopen(file, "r");
+	FILE* fp = open_file(file, "r");
 	POSCAR pos;
 	readposcar(fp, pos);
 	fclose(fp);
@@ -206,7 +206,7 @@ void E_ikspac(const char* file, char ikmesh, double kspac)
 {
 	_matrix vec = GetVec(file);
 	_matrix rec = RecMat(vec);
-	FILE* fp = fopen(file, "r");
+	FILE* fp = open_file(file, "r");
 	POSCAR pos;
 	readposcar(fp, pos);
 	fclose(fp);

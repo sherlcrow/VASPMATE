@@ -13,6 +13,10 @@
 #include <fcntl.h>
 #include <sys/types.h>
 
+/* fopen wrapper reporting the reason of the failure on stderr and aborting,
+   instead of handing back a NULL stream that callers would dereference. */
+FILE* open_file(const char path[], const char mode[]);
+
 #define MAX_FNAME       128   // max length of file name
 #define MAX_NCOLU       1024    // max number of columns of the input file
 #define MAX_NTEXT       50    // max number of text fields on each line of the input file

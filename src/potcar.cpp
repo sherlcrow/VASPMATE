@@ -45,7 +45,7 @@ static void cat_file(const char source_file[], const char desti_file[])
 		return;
 	}
 	char buf[1024];
-	FILE* fp2 = fopen(desti_file, "at+");
+	FILE* fp2 = open_file(desti_file, "at+");
 	while (fgets(buf, 1024, fp1) != NULL)
 		fputs(buf, fp2);
 	fclose(fp1);
@@ -238,7 +238,7 @@ void check()
 		return;
 	else
 		printf(" INCAR, POSCAR, KPOINTS and POTCAR seem to be OK.\n");
-	FILE* fp1 = fopen("POSCAR", "r");
+	FILE* fp1 = open_file("POSCAR", "r");
 	char   title[MAX_NCHAR];        // Title of system
 	double latt;                    // Scaling factor
 	int    ifix;                    // Select 0 or normal 1
@@ -252,7 +252,7 @@ void check()
 	char   fix[MAX_NATOM][3];       // Selective fix on each atom
 	readposcar(fp1, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec, xyz, fix);
 	fclose(fp1);
-	FILE* fp2 = fopen("POTCAR", "r");
+	FILE* fp2 = open_file("POTCAR", "r");
 	char buf[1024];
 	vector<string> potelem;
 	while (fgets(buf, 1024, fp2) != NULL)
@@ -313,12 +313,16 @@ void check()
 	{
 		FILE* fp = fopen("WAVECAR", "r");
 		if (fp == NULL)
-			printf("Attention:ISTART = %d, But No WAVECAR is found!\n", atoi(ISTART.c_str()));
+			fprintf(stderr, "Attention:ISTART = %d, But No WAVECAR is found!\n", atoi(ISTART.c_str()));
+		else
+			fclose(fp);
 	}
 	if (ICHARG.size() != 0 || ICHARG == "11" || ICHARG == "12" || ICHARG == "13")
 	{
 		FILE* fp = fopen("CHGCAR", "r");
 		if (fp == NULL)
-			printf("Attention:ICHARG = %d, But No CHGCAR is found!\n", atoi(ICHARG.c_str()));
+			fprintf(stderr, "Attention:ICHARG = %d, But No CHGCAR is found!\n", atoi(ICHARG.c_str()));
+		else
+			fclose(fp);
 	}
 }

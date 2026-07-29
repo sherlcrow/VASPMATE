@@ -50,7 +50,7 @@ void transpose_matrix(double vec[3][3], double ntemp_vec[3][3])
 
 static void show_spacegroup_type(const SpglibSpacegroupType spgtype)
 {
-	FILE* fp = fopen("SYMMCAR", "at+");
+	FILE* fp = open_file("SYMMCAR", "at+");
 	fprintf(fp, "Number: %d\n", spgtype.number);
 	//	fprintf(fp,"International: %s\n", spgtype.international_short);
 	fprintf(fp, "Long Name: %s\n", spgtype.international_full);
@@ -89,10 +89,11 @@ static int show_spg_dataset(double lattice[3][3],
 		SYMPREAC);
 
 	if (dataset == NULL) {
+		fprintf(stderr, "ERROR: spglib cannot determine the symmetry: %s\n", spg_get_error_message(spg_get_error_code()));
 		return 1;
 	}
 
-	FILE* fp = fopen("SYMMCAR", "at+");
+	FILE* fp = open_file("SYMMCAR", "at+");
 	fprintf(fp, "International Tables: %d\n", dataset->spacegroup_number);
 	fprintf(fp, "International: %s \n", dataset->international_symbol);
 	fprintf(fp, "Hall symbol: %s\n", dataset->hall_symbol);
@@ -144,7 +145,7 @@ static void show_cell(double lattice[3][3],
 	const int num_atom)
 {
 	int i;
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "Lattice parameter:\n");
 	for (i = 0; i < 3; i++) {
 		fprintf(fp, "%f %f %f\n", lattice[i][0], lattice[i][1], lattice[i][2]);
@@ -182,14 +183,14 @@ void translate_type_typenum(int* type, int nant[], int typenum[])//type->typenum
 
 int EV_primitive(const char file1[], const char file2[])
 {
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "INPUT: %s\n", file1);
 	fclose(fp);
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -202,7 +203,7 @@ int EV_primitive(const char file1[], const char file2[])
 	show_cell(vec, xyz, types, nant[0]);
 	double ntemp_vec[3][3];
 	transpose_matrix(vec, ntemp_vec);
-	FILE* _fp = fopen("structure_operator", "at+");
+	FILE* _fp = open_file("structure_operator", "at+");
 	fprintf(_fp, "*** spg_find_primitive (unitcell --> primitive) ***:\n");
 	fprintf(_fp, "FILE NAME: %s\n", file2);
 	int num_primitive_atom;
@@ -215,10 +216,10 @@ int EV_primitive(const char file1[], const char file2[])
 		nant[0] = num_primitive_atom;
 		int* primitive_typenum = (int*)malloc(sizeof(int) * nant[1]);
 		translate_type_typenum(types, nant, primitive_typenum);
-		FILE* fp2 = fopen(file2, "w");
+		FILE* fp2 = open_file(file2, "w");
 		savposcar(fp2, title, latt, ifix, iflg, nant, primitive_typenum, elemnum, elemsym, vec, xyz, fix);
 		fclose(fp2);
-		FILE* fp_ = fopen("structure_operator", "at+");
+		FILE* fp_ = open_file("structure_operator", "at+");
 		fprintf(fp_, "****************************************************\n");
 		fclose(fp_);
 		free(types);
@@ -237,14 +238,14 @@ int EV_primitive(const char file1[], const char file2[])
 
 int EV_unitcell(const char file1[], const char file2[])
 {
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "INPUT: %s\n", file1);
 	fclose(fp);
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -257,7 +258,7 @@ int EV_unitcell(const char file1[], const char file2[])
 	show_cell(vec, xyz, types, nant[0]);
 	double ntemp_vec[3][3];
 	transpose_matrix(vec, ntemp_vec);
-	FILE* _fp = fopen("structure_operator", "at+");
+	FILE* _fp = open_file("structure_operator", "at+");
 	fprintf(_fp, "*** spg_refine_cell ***:\n");
 	fprintf(_fp, "FILE NAME: %s\n", file2);
 	/* 4 times larger memory space must be prepared. */
@@ -294,10 +295,10 @@ int EV_unitcell(const char file1[], const char file2[])
 			}
 		}
 		translate_type_typenum(n_types, nant, unit_typenum);
-		FILE* fp2 = fopen(file2, "w");
+		FILE* fp2 = open_file(file2, "w");
 		savposcar(fp2, title, latt, ifix, iflg, nant, unit_typenum, elemnum, elemsym, vec, n_xyz, fix);
 		fclose(fp2);
-		FILE* fp_ = fopen("structure_operator", "at+");
+		FILE* fp_ = open_file("structure_operator", "at+");
 		fprintf(fp_, "****************************************************\n");
 		fclose(fp_);
 		return 1;
@@ -324,7 +325,7 @@ void EV_get_symmetry(const char file1[])
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
@@ -338,12 +339,16 @@ void EV_get_symmetry(const char file1[])
 	show_cell(vec, xyz, types, nant[0]);
 	double ntemp_vec[3][3];
 	transpose_matrix(vec, ntemp_vec);
-	FILE* _fp = fopen("SYMMCAR", "w+");
+	FILE* _fp = open_file("SYMMCAR", "w+");
 	fprintf(_fp, "*********************Find Symmetry******************\n");
 	fclose(_fp);
 	double origin_shift[3] = { 0.1, 0.1, 0 };
-	show_spg_dataset(ntemp_vec, origin_shift, xyz, nant[0], types);
-	FILE* fp_ = fopen("SYMMCAR", "at+");
+	if (show_spg_dataset(ntemp_vec, origin_shift, xyz, nant[0], types))
+	{
+		free(types);
+		return;
+	}
+	FILE* fp_ = open_file("SYMMCAR", "at+");
 	fprintf(fp_, "****************************************************\n");
 	fclose(fp_);
 	free(types);
@@ -351,14 +356,14 @@ void EV_get_symmetry(const char file1[])
 
 void EV_supercell(const char file1[], const char file2[], int super[3])
 {
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "INPUT: %s\n", file1);
 	fclose(fp);
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -369,7 +374,7 @@ void EV_supercell(const char file1[], const char file2[], int super[3])
 	int* types = (int*)malloc(sizeof(int) * nant[0]);
 	translate_typenum_type(types, nant[1], typenum);
 	show_cell(vec, xyz, types, nant[0]);
-	FILE* _fp = fopen("structure_operator", "at+");
+	FILE* _fp = open_file("structure_operator", "at+");
 	fprintf(_fp, "*********************SuperCell*********************\n");
 	fprintf(_fp, "FILE NAME: %s\n", file2);
 	fclose(_fp);
@@ -425,10 +430,10 @@ void EV_supercell(const char file1[], const char file2[], int super[3])
 	int* n_types = (int*)malloc(sizeof(int) * nant[0]);
 	translate_typenum_type(n_types, nant[1], typenum);
 	show_cell(ntemp_vec, n3_xyz, n_types, nant[0]);
-	FILE* fp2 = fopen(file2, "w");
+	FILE* fp2 = open_file(file2, "w");
 	savposcar(fp2, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, ntemp_vec, n3_xyz, fix);
 	fclose(fp2);
-	FILE* fp_ = fopen("structure_operator", "at+");
+	FILE* fp_ = open_file("structure_operator", "at+");
 	fprintf(fp_, "****************************************************\n");
 	fclose(fp_);
 	free(types);
@@ -477,7 +482,7 @@ void get_defvect(char mode[], double current_strain, double defvect[3][3])
 
 void EV_affine(const char file1[], char model[], char mode[], double init_value, double step_length, int step_num)
 {
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	if (!strcmp(model, "-tension") && (!strcmp(mode, "xy") || !strcmp(mode, "yz") ||
 		!strcmp(mode, "xz") || !strcmp(mode, "yx") || !strcmp(mode, "zy") || !strcmp(mode, "zx")))
@@ -495,7 +500,7 @@ void EV_affine(const char file1[], char model[], char mode[], double init_value,
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -506,14 +511,14 @@ void EV_affine(const char file1[], char model[], char mode[], double init_value,
 	int* types = (int*)malloc(sizeof(int) * nant[0]);
 	translate_typenum_type(types, nant[1], typenum);
 	show_cell(vec, xyz, types, nant[0]);
-	FILE* _fp = fopen("structure_operator", "at+");
+	FILE* _fp = open_file("structure_operator", "at+");
 	fprintf(_fp, "***********************AFFINE*********************\n");
 	fclose(_fp);
 	char(*file_name)[50];
 	file_name = new char[step_num + 1][50];
 	for (int i = 0; i < step_num + 1; i++)
 	{
-		FILE* fp = fopen("structure_operator", "at+");
+		FILE* fp = open_file("structure_operator", "at+");
 		double xyz_e[MAX_NATOM][3] = { 0 };
 		double vec_e[3][3] = { 0 };
 		double defvect[3][3] = { {1.0000, 0.0000, 0.0000},{0.0000, 1.0000, 0.0000},{0.0000, 0.0000, 1.0000} };
@@ -555,14 +560,14 @@ void EV_affine(const char file1[], char model[], char mode[], double init_value,
 		sprintf(file_name[i], "AFFPOS_%.4lf", current_strain);
 		fprintf(fp, "FILE NAME: %s\n", file_name[i]);
 		fclose(fp);
-		FILE* fp_aff = fopen(file_name[i], "w");
+		FILE* fp_aff = open_file(file_name[i], "w");
 		for (int i = 0; i < 3; i++)
 			for (int j = 0; j < 3; j++)
 				vec_e[i][j] = vec[i][0] * defvect[0][j] + vec[i][1] * defvect[1][j] + vec[i][2] * defvect[2][j];
 		show_cell(vec_e, xyz, types, nant[0]);
 		savposcar(fp_aff, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec_e, xyz, fix);
 		fclose(fp_aff);
-		FILE* fp_ = fopen("structure_operator", "at+");
+		FILE* fp_ = open_file("structure_operator", "at+");
 		fprintf(fp_, "****************************************************\n");
 		fclose(fp_);
 	}
@@ -572,14 +577,14 @@ void EV_affine(const char file1[], char model[], char mode[], double init_value,
 
 void EV_alias_tensile(const char file[], char mode[], double istart, double iend, double ispacing, double value)
 {
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "FILE NAME: %s\n", file);
 	fclose(fp);
 	FILE* fp1 = fopen(file, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -594,7 +599,7 @@ void EV_alias_tensile(const char file[], char mode[], double istart, double iend
 	int* types = (int*)malloc(sizeof(int) * nant[0]);
 	translate_typenum_type(types, nant[1], typenum);
 	show_cell(vec, xyz, types, nant[0]);
-	FILE* _fp = fopen("structure_operator", "at+");
+	FILE* _fp = open_file("structure_operator", "at+");
 	fprintf(_fp, "***********************ALIAS*********************\n");
 	fclose(_fp);
 	int ax;
@@ -622,7 +627,7 @@ void EV_alias_tensile(const char file[], char mode[], double istart, double iend
 	}
 	else
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is a wrong parameter!\n", mode);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -646,12 +651,12 @@ void EV_alias_tensile(const char file[], char mode[], double istart, double iend
 	{
 		double xyz_e[MAX_NATOM][3] = { 0 };
 		double vec_e[3][3] = { 0 };
-		FILE* fp = fopen("structure_operator", "at+");
+		FILE* fp = open_file("structure_operator", "at+");
 		double current = istart + ispacing * i;
 		sprintf(file_name[i], "ALIPOS_%.4lf", current);
 		fprintf(fp, "FILE NAME: %s\n", file_name[i]);
 		fclose(fp);
-		FILE* fp_ali = fopen(file_name[i], "w");
+		FILE* fp_ali = open_file(file_name[i], "w");
 		for (int j = 0; j < nant[0]; j++)
 		{
 			if (xyz[j][ax] > value)
@@ -678,7 +683,7 @@ void EV_alias_tensile(const char file[], char mode[], double istart, double iend
 		carts_to_direct(iflg, vec_e, xyz_e, nant);
 		savposcar(fp_ali, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec_e, xyz_e, fix);
 		fclose(fp_ali);
-		FILE* fp_ = fopen("structure_operator", "at+");
+		FILE* fp_ = open_file("structure_operator", "at+");
 		fprintf(fp_, "****************************************************\n");
 		fclose(fp_);
 	}
@@ -689,14 +694,14 @@ void EV_alias_tensile(const char file[], char mode[], double istart, double iend
 void EV_alias_shear(const char file[], char mode[], double istart1, double iend1, double ispacing1,
 	double istart2, double iend2, double ispacing2, double value)
 {
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "FILE NAME: %s\n", file);
 	fclose(fp);
 	FILE* fp1 = fopen(file, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -711,7 +716,7 @@ void EV_alias_shear(const char file[], char mode[], double istart1, double iend1
 	int* types = (int*)malloc(sizeof(int) * nant[0]);
 	translate_typenum_type(types, nant[1], typenum);
 	show_cell(vec, xyz, types, nant[0]);
-	FILE* _fp = fopen("structure_operator", "at+");
+	FILE* _fp = open_file("structure_operator", "at+");
 	fprintf(_fp, "***********************ALIAS*********************\n");
 	fclose(_fp);
 	int step_num1, step_num2;
@@ -736,13 +741,13 @@ void EV_alias_shear(const char file[], char mode[], double istart1, double iend1
 	{
 		double xyz_e[MAX_NATOM][3] = { 0 };
 		double vec_e[3][3] = { 0 };
-		FILE* fp = fopen("structure_operator", "at+");
+		FILE* fp = open_file("structure_operator", "at+");
 		double current1 = min(iend1, istart1 + ispacing1 * i);
 		double current2 = min(iend2, istart2 + ispacing2 * i);
 		sprintf(file_name[i], "ALIPOS_%.4lf_%.4lf", current1, current2);
 		fprintf(fp, "FILE NAME: %s\n", file_name[i]);
 		fclose(fp);
-		FILE* fp_ali = fopen(file_name[i], "w");
+		FILE* fp_ali = open_file(file_name[i], "w");
 		if (!strcmp("xy", mode))
 		{
 			for (int j = 0; j < nant[0]; j++)
@@ -775,7 +780,7 @@ void EV_alias_shear(const char file[], char mode[], double istart1, double iend1
 			carts_to_direct(iflg, vec_e, xyz_e, nant);
 			savposcar(fp_ali, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec_e, xyz_e, fix);
 			fclose(fp_ali);
-			FILE* fp_ = fopen("structure_operator", "at+");
+			FILE* fp_ = open_file("structure_operator", "at+");
 			fprintf(fp_, "****************************************************\n");
 			fclose(fp_);
 		}
@@ -811,7 +816,7 @@ void EV_alias_shear(const char file[], char mode[], double istart1, double iend1
 			if (iflg != 1) iflg = 1;
 			savposcar(fp_ali, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec_e, xyz_e, fix);
 			fclose(fp_ali);
-			FILE* fp_ = fopen("structure_operator", "at+");
+			FILE* fp_ = open_file("structure_operator", "at+");
 			fprintf(fp_, "****************************************************\n");
 			fclose(fp_);
 		}
@@ -847,7 +852,7 @@ void EV_alias_shear(const char file[], char mode[], double istart1, double iend1
 			if (iflg != 1) iflg = 1;
 			savposcar(fp_ali, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec_e, xyz_e, fix);
 			fclose(fp_ali);
-			FILE* fp_ = fopen("structure_operator", "at+");
+			FILE* fp_ = open_file("structure_operator", "at+");
 			fprintf(fp_, "****************************************************\n");
 			fclose(fp_);
 		}
@@ -858,14 +863,14 @@ void EV_alias_shear(const char file[], char mode[], double istart1, double iend1
 
 void EV_rotproj(const char file1[], const char file2[], double rot[3])
 {
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "INPUT: %s\n", file1);
 	fclose(fp);
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -876,7 +881,7 @@ void EV_rotproj(const char file1[], const char file2[], double rot[3])
 	int* types = (int*)malloc(sizeof(int) * nant[0]);
 	translate_typenum_type(types, nant[1], typenum);
 	show_cell(vec, xyz, types, nant[0]);
-	FILE* _fp = fopen("structure_operator", "at+");
+	FILE* _fp = open_file("structure_operator", "at+");
 	fprintf(_fp, "*********************PROJECTION*********************\n");
 	fprintf(_fp, "FILE NAME: %s\n", file2);
 	fclose(_fp);
@@ -932,10 +937,10 @@ void EV_rotproj(const char file1[], const char file2[], double rot[3])
 		for (int j = 0; j < 3; j++)
 			vec_e[i][j] = rotzvect[i][j];
 	show_cell(vec_e, xyz, types, nant[0]);
-	FILE* fp_proj = fopen(file2, "w");
+	FILE* fp_proj = open_file(file2, "w");
 	savposcar(fp_proj, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec_e, xyz, fix);
 	fclose(fp_proj);
-	FILE* fp_ = fopen("structure_operator", "at+");
+	FILE* fp_ = open_file("structure_operator", "at+");
 	fprintf(fp_, "****************************************************\n");
 	fclose(fp_);
 	free(types);
@@ -943,14 +948,14 @@ void EV_rotproj(const char file1[], const char file2[], double rot[3])
 
 void EV_indproj(const char file1[], const char file2[], int pvh, int pvk, int pvl, int uvu, int uvv, int uvw)
 {
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "INPUT: %s\n", file1);
 	fclose(fp);
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -961,7 +966,7 @@ void EV_indproj(const char file1[], const char file2[], int pvh, int pvk, int pv
 	int* types = (int*)malloc(sizeof(int) * nant[0]);
 	translate_typenum_type(types, nant[1], typenum);
 	show_cell(vec, xyz, types, nant[0]);
-	FILE* _fp = fopen("structure_operator", "at+");
+	FILE* _fp = open_file("structure_operator", "at+");
 	fprintf(_fp, "*********************PROJECTION*********************\n");
 	fprintf(_fp, "FILE NAME: %s\n", file2);
 	fclose(_fp);
@@ -972,7 +977,7 @@ void EV_indproj(const char file1[], const char file2[], int pvh, int pvk, int pv
 	oldz[0] = 0.0; oldz[1] = 0.0; oldz[2] = 0.0;
 	if (oldx[0] * oldy[0] + oldx[1] * oldy[1] + oldx[2] * oldy[2] != 0)
 	{
-		FILE* fp_error = fopen("structure_operator", "at");
+		FILE* fp_error = open_file("structure_operator", "at");
 		fprintf(fp_error, "------------------ERROR!----------------\n");
 		fprintf(fp_error, "Upward vector is not in projected plane!\n");
 		fprintf(fp_error, "u, v, w, h, k and l must satisfy the condition : \n");
@@ -1028,10 +1033,10 @@ void EV_indproj(const char file1[], const char file2[], int pvh, int pvk, int pv
 			for (int k = 0; k < 3; k++)
 				vec_e[i][j] += vec[i][k] * projmatI[k][j];
 	show_cell(vec_e, xyz, types, nant[0]);
-	FILE* fp_proj = fopen(file2, "w");
+	FILE* fp_proj = open_file(file2, "w");
 	savposcar(fp_proj, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec_e, xyz, fix);
 	fclose(fp_proj);
-	FILE* fp_ = fopen("structure_operator", "at+");
+	FILE* fp_ = open_file("structure_operator", "at+");
 	fprintf(fp_, "****************************************************\n");
 	fclose(fp_);
 	free(types);
@@ -1039,14 +1044,14 @@ void EV_indproj(const char file1[], const char file2[], int pvh, int pvk, int pv
 
 void EV_matproj(const char file1[], const char file2[], double projmat[3][3])
 {
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "INPUT: %s\n", file1);
 	fclose(fp);
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -1057,7 +1062,7 @@ void EV_matproj(const char file1[], const char file2[], double projmat[3][3])
 	int* types = (int*)malloc(sizeof(int) * nant[0]);
 	translate_typenum_type(types, nant[1], typenum);
 	show_cell(vec, xyz, types, nant[0]);
-	FILE* _fp = fopen("structure_operator", "at+");
+	FILE* _fp = open_file("structure_operator", "at+");
 	fprintf(_fp, "*********************PROJECTION*********************\n");
 	fprintf(_fp, "FILE NAME: %s\n", file2);
 	fclose(_fp);
@@ -1074,10 +1079,10 @@ void EV_matproj(const char file1[], const char file2[], double projmat[3][3])
 		}
 	}
 	show_cell(vec_e, xyz, types, nant[0]);
-	FILE* fp_proj = fopen(file2, "w");
+	FILE* fp_proj = open_file(file2, "w");
 	savposcar(fp_proj, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec_e, xyz, fix);
 	fclose(fp_proj);
-	FILE* fp_ = fopen("structure_operator", "at+");
+	FILE* fp_ = open_file("structure_operator", "at+");
 	fprintf(fp_, "****************************************************\n");
 	fclose(fp_);
 	free(types);
@@ -1085,19 +1090,19 @@ void EV_matproj(const char file1[], const char file2[], double projmat[3][3])
 
 void EV_redefine(const char file1[], const char file2[], int rot[3][3], double symprec, int a1, int x1, int a2, int x2,bool fixdirect)
 {
-	FILE* fptran = fopen("redef.in", "w");
+	FILE* fptran = open_file("redef.in", "w");
 	fprintf(fptran, "VASPMATE will redefine cell from the following matrix.\n");
 	for (int i = 0; i < 3; i++)
 		fprintf(fptran, "  %d  %d  %d   # must be three integers\n", rot[i][0], rot[i][1], rot[i][2]);
 	fclose(fptran);
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "INPUT: %s\n", file1);
 	fclose(fp);
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -1111,7 +1116,7 @@ void EV_redefine(const char file1[], const char file2[], int rot[3][3], double s
 	if ((rot[0][0] * rot[1][1] * rot[2][2] + rot[0][1] * rot[1][2] * rot[2][0] + rot[0][2] * rot[1][0] * rot[2][1] -
 		rot[0][0] * rot[1][2] * rot[2][1] - rot[0][2] * rot[1][1] * rot[2][0] - rot[0][1] * rot[1][0] * rot[2][2]) == 0)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR! The determinant of the matrix is 0!\n");
 		fclose(fp_error);
 	}
@@ -1119,7 +1124,7 @@ void EV_redefine(const char file1[], const char file2[], int rot[3][3], double s
 		abs(rot[0][1]) + abs(rot[1][1]) + abs(rot[2][1]),
 		abs(rot[0][2]) + abs(rot[1][2]) + abs(rot[2][2]) };
 	EV_supercell(file1, "temp", super);
-	FILE* _fp = fopen("structure_operator", "at+");
+	FILE* _fp = open_file("structure_operator", "at+");
 	fprintf(_fp, "**********************REDEFINE*********************\n");
 	fprintf(_fp, "FILE NAME: %s\n", file2);
 	fclose(_fp);
@@ -1134,7 +1139,7 @@ void EV_redefine(const char file1[], const char file2[], int rot[3][3], double s
 	double vec_e[3][3];               // lattice vector
 	double xyz_e[MAX_NATOM][3];       // atomic coordinate
 	char   fix_e[MAX_NATOM][3];       // Selective fix on each atom
-	FILE* fp_super = fopen("temp", "r");
+	FILE* fp_super = open_file("temp", "r");
 	readposcar(fp_super, title_e, latt_e, ifix_e, iflg_e, nant_e, typenum_e, elemnum_e, elemsym_e, vec_e, xyz_e, fix_e);
 	fclose(fp_super);
 	int length = nant_e[0];
@@ -1260,10 +1265,10 @@ void EV_redefine(const char file1[], const char file2[], int rot[3][3], double s
 				_vec[i][j] = vec_e[i][j];
 	}
 	show_cell(_vec, _xyz, n_types_e, nant_e[0]);
-	FILE* fp_redef = fopen(file2, "w");
+	FILE* fp_redef = open_file(file2, "w");
 	savposcar(fp_redef, title_e, latt_e, ifix_e, iflg_e, nant_e, typenum_e, elemnum_e, elemsym_e, _vec, _xyz, fix_e);
 	fclose(fp_redef);
-	FILE* fp_ = fopen("structure_operator", "at+");
+	FILE* fp_ = open_file("structure_operator", "at+");
 	fprintf(fp_, "****************************************************\n");
 	fclose(fp_);
 	free(types);
@@ -1277,14 +1282,14 @@ void EV_redefine(const char file1[], const char file2[], int rot[3][3], double s
 
 void EV_recell(const char file1[], const char file2[])
 {
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "INPUT: %s\n", file1);
 	fclose(fp);
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -1295,7 +1300,7 @@ void EV_recell(const char file1[], const char file2[])
 	int* types = (int*)malloc(sizeof(int) * nant[0]);
 	translate_typenum_type(types, nant[1], typenum);
 	show_cell(vec, xyz, types, nant[0]);
-	FILE* _fp = fopen("structure_operator", "at+");
+	FILE* _fp = open_file("structure_operator", "at+");
 	fprintf(_fp, "**********************RECELL***********************\n");
 	fprintf(_fp, "FILE NAME: %s\n", file2);
 	fclose(_fp);
@@ -1306,7 +1311,7 @@ void EV_recell(const char file1[], const char file2[])
 	int spacegroup_number = spg_get_international(symbol, ntemp_vec, xyz, types, nant[0], SYMPREAC);
 	if (spacegroup_number == 0)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp, "ERROR!Cannot get space group!\n");
 		return;
 	}
@@ -1327,7 +1332,7 @@ void EV_recell(const char file1[], const char file2[])
 	transpose_matrix(n_vec, vec);
 	if (refine_cell == 0)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp, "ERROR!Cannot recell the structure!\n");
 		return;
 	}
@@ -1572,24 +1577,24 @@ void EV_recell(const char file1[], const char file2[])
 	}
 
 	show_cell(vec, n_xyz, n_types, nant[0]);
-	FILE* fp2 = fopen(file2, "w");
+	FILE* fp2 = open_file(file2, "w");
 	savposcar(fp2, title, latt, ifix, iflg, nant, unit_typenum, elemnum, elemsym, vec, n_xyz, fix);
 	fclose(fp2);
-	FILE* fp_ = fopen("structure_operator", "at+");
+	FILE* fp_ = open_file("structure_operator", "at+");
 	fprintf(fp_, "****************************************************\n");
 	fclose(fp_);
 }
 
 void EV_fixatomcoor(const char file1[], const char file2[], char axis[], double start, double end, char addfix[3])
 {
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "INPUT: %s\n", file1);
 	fclose(fp);
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -1639,12 +1644,12 @@ void EV_fixatomcoor(const char file1[], const char file2[], char axis[], double 
 			}
 		}
 	}
-	FILE* fp2 = fopen("structure_operator", "at+");
+	FILE* fp2 = open_file("structure_operator", "at+");
 	fprintf(fp2, "The atoms from %lf to %lf in %s axis\n are fixed as %c %c %c!\n", start, end, axis, addfix[0], addfix[1], addfix[2]);
 	fprintf(fp2, "OUTPUT: %s\n", file2);
 	fprintf(fp2, "****************************************************\n");
 	fclose(fp2);
-	FILE* fp3 = fopen(file2, "w");
+	FILE* fp3 = open_file(file2, "w");
 	savposcar(fp3, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec, xyz, fix);
 	fclose(fp3);
 	delete[] abc;
@@ -1655,7 +1660,7 @@ void EV_fixatomindex(const char file1[], const char file2[], int argc, char *arg
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -1701,7 +1706,7 @@ void EV_fixatomindex(const char file1[], const char file2[], int argc, char *arg
 	//erase same value
 	sort(num.begin(), num.end());
 	num.erase(unique(num.begin(), num.end()), num.end());
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "INPUT: %s\n", file1);
 	fclose(fp);
@@ -1711,7 +1716,7 @@ void EV_fixatomindex(const char file1[], const char file2[], int argc, char *arg
 		for (int j = 0; j < 3; j++)
 			fix[num[i] - 1][j] = addfix[j];
 	}
-	FILE* fp2 = fopen("structure_operator", "at+");
+	FILE* fp2 = open_file("structure_operator", "at+");
 	fprintf(fp2, "The atom ");
 	for (int i = 0; i < num.size(); i++)
 		fprintf(fp2, "%d ", num[i]);
@@ -1719,21 +1724,21 @@ void EV_fixatomindex(const char file1[], const char file2[], int argc, char *arg
 	fprintf(fp2, "OUTPUT: %s\n", file2);
 	fprintf(fp2, "****************************************************\n");
 	fclose(fp2);
-	FILE* fp3 = fopen(file2, "w");
+	FILE* fp3 = open_file(file2, "w");
 	savposcar(fp3, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec, xyz, fix);
 	fclose(fp3);
 }
 
 void EV_fixatomele(const char file1[], const char file2[], vector<string> elem, char addfix[3])
 {
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "INPUT: %s\n", file1);
 	fclose(fp);
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -1753,7 +1758,7 @@ void EV_fixatomele(const char file1[], const char file2[], vector<string> elem, 
 		}
 		cnt += typenum[i];
 	}
-	FILE* fp2 = fopen("structure_operator", "at+");
+	FILE* fp2 = open_file("structure_operator", "at+");
 	fprintf(fp2, "The element ");
 	for (int i = 0; i < elem.size(); i++)
 		fprintf(fp2, "%s ", elem[i].c_str());
@@ -1761,7 +1766,7 @@ void EV_fixatomele(const char file1[], const char file2[], vector<string> elem, 
 	fprintf(fp2, "OUTPUT: %s\n", file2);
 	fprintf(fp2, "****************************************************\n");
 	fclose(fp2);
-	FILE* fp3 = fopen(file2, "w");
+	FILE* fp3 = open_file(file2, "w");
 	savposcar(fp3, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec, xyz, fix);
 	fclose(fp3);
 }
@@ -1770,11 +1775,14 @@ void EV_cleanfix(const char file[])
 {
 	FILE* fp1 = fopen(file, "r");
 	if (fp1 == NULL)
+	{
+		fprintf(stderr, "ERROR!The %s is not exist!\n", file);
 		return;
+	}
 	readposcar(fp1, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec, xyz, fix);
 	fclose(fp1);
 	ifix = 1;
-	FILE* fp2 = fopen(file, "w");
+	FILE* fp2 = open_file(file, "w");
 	savposcar(fp2, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec, xyz, fix);
 	fclose(fp2);
 
@@ -1790,7 +1798,7 @@ void EV_carts_to_direct(const char file1[], const char file2[])
 	}
 	readposcar(fp1, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec, xyz, fix); //default direct
 	fclose(fp1);
-	FILE* fp3 = fopen(file2, "w");
+	FILE* fp3 = open_file(file2, "w");
 	savposcar(fp3, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec, xyz, fix);
 	fclose(fp3);
 }
@@ -1806,21 +1814,21 @@ void EV_direct_to_carts(const char file1[], const char file2[])
 	readposcar(fp1, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec, xyz, fix);//default direct
 	fclose(fp1);
 	direct_to_carts(iflg, vec, xyz, nant);
-	FILE* fp3 = fopen(file2, "w");
+	FILE* fp3 = open_file(file2, "w");
 	savposcar(fp3, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec, xyz, fix);
 	fclose(fp3);
 }
 
 void EV_atomsort_coord(const char file1[], const char file2[], char mode[])
 {
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "INPUT: %s\n", file1);
 	fclose(fp);
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -1856,26 +1864,26 @@ void EV_atomsort_coord(const char file1[], const char file2[], char mode[])
 		}
 		count += typenum[i];
 	}
-	FILE* fp2 = fopen("structure_operator", "at+");
+	FILE* fp2 = open_file("structure_operator", "at+");
 	fprintf(fp2, "Atoms are resorted according to the %s!\n", mode);
 	fprintf(fp2, "OUTPUT: %s\n", file2);
 	fprintf(fp2, "****************************************************\n");
 	fclose(fp2);
-	FILE* fp3 = fopen(file2, "w");
+	FILE* fp3 = open_file(file2, "w");
 	savposcar(fp3, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec, xyz, fix);
 	fclose(fp3);
 }
 
 void EV_atomsort_element(const char file1[], const char file2[], char ele1[], char ele2[])
 {
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "INPUT: %s\n", file1);
 	fclose(fp);
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -1893,7 +1901,7 @@ void EV_atomsort_element(const char file1[], const char file2[], char ele1[], ch
 	}
 	if (flag1 == flag2 || flag1 < 0 || flag2 < 0)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The element is wrong!\n");
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -1952,26 +1960,26 @@ void EV_atomsort_element(const char file1[], const char file2[], char ele1[], ch
 			}
 		cnt2 += typenum[i];
 	}
-	FILE* fp2 = fopen("structure_operator", "at+");
+	FILE* fp2 = open_file("structure_operator", "at+");
 	fprintf(fp2, "Atoms are resorted according to the %s and %s!\n", ele1, ele2);
 	fprintf(fp2, "OUTPUT: %s\n", file2);
 	fprintf(fp2, "****************************************************\n");
 	fclose(fp2);
-	FILE* fp3 = fopen(file2, "w");
+	FILE* fp3 = open_file(file2, "w");
 	savposcar(fp3, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec, xyz, fix);
 	fclose(fp3);
 }
 
 void EV_move(const char file1[], const char file2[], char label[], char axis[], double move[3], double mmin, double mmax)
 {
-	FILE* fp = fopen("structure_operator", "at+");
+	FILE* fp = open_file("structure_operator", "at+");
 	fprintf(fp, "****************************************************\n");
 	fprintf(fp, "INPUT: %s\n", file1);
 	fclose(fp);
 	FILE* fp1 = fopen(file1, "r");
 	if (fp1 == NULL)
 	{
-		FILE* fp_error = fopen("structure_operator", "at+");
+		FILE* fp_error = open_file("structure_operator", "at+");
 		fprintf(fp_error, "ERROR!The %s is not exist!\n", file1);
 		fprintf(fp_error, "****************************************************\n");
 		fclose(fp_error);
@@ -2011,13 +2019,13 @@ void EV_move(const char file1[], const char file2[], char label[], char axis[], 
 			for (int j = 0; j < 3; j++)
 				xyz[i][j] += move[j];
 	}
-	FILE* fp2 = fopen("structure_operator", "at+");
+	FILE* fp2 = open_file("structure_operator", "at+");
 	fprintf(fp2, "Atoms between [%lf, %lf] on %s moved %lf on x, %lf on y, %lf on z!\n",
 		mmin, mmax, axis, move[0], move[1], move[2]);
 	fprintf(fp2, "OUTPUT: %s\n", file2);
 	fprintf(fp2, "****************************************************\n");
 	fclose(fp2);
-	FILE* fp3 = fopen(file2, "w");
+	FILE* fp3 = open_file(file2, "w");
 	savposcar(fp3, title, latt, ifix, iflg, nant, typenum, elemnum, elemsym, vec, xyz, fix);
 	fclose(fp3);
 }
@@ -2025,18 +2033,8 @@ void EV_move(const char file1[], const char file2[], char label[], char axis[], 
 void adsorbent(char basic[], char clus[], char destin[], double dis)
 {
 	POSCAR bas, clu, des;
-	FILE* fp1 = fopen(basic, "r");
-	FILE* fp2 = fopen(clus, "r");
-	if (fp1 == NULL)
-	{
-		printf("%s IS NOT EXIST!\n", basic);
-		return;
-	}
-	if (fp2 == NULL)
-	{
-		printf("%s IS NOT EXIST!\n", clus);
-		return;
-	}
+	FILE* fp1 = open_file(basic, "r");
+	FILE* fp2 = open_file(clus, "r");
 	readposcar(fp1, bas);
 	readposcar(fp2, clu);
 	fclose(fp1); fclose(fp2);
@@ -2131,7 +2129,7 @@ void adsorbent(char basic[], char clus[], char destin[], double dis)
 	for (int i = 0; i < 3; i++)
 		for (int j = 0; j < 3; j++)
 			des.vec[i][j] = bas.vec[i][j];
-	FILE* fp = fopen(destin, "w");
+	FILE* fp = open_file(destin, "w");
 	savposcar(fp, des);
 	fclose(fp);
 	printf("Written %s file!\n", destin);
