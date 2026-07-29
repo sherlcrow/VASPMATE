@@ -11,6 +11,7 @@
 #include<string.h>
 #include<map>
 #include"read_write.h"
+#include"atom_select.h"
 #include"emc.h"
 #include"tools.h"
 #include"Binomial.h"

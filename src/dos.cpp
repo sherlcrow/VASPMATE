@@ -2331,13 +2331,6 @@ void DOS::BandCenter(vector<int> num, string atomid, int max_element, int ISPIN,
 	printf("Written %s file!\n", "Band_Center");
 }
 
-typedef struct INPUT
-{
-	vector<int> num;
-	int head_index;
-	string elemlabel;
-}INPUT;
-
 void DOS::GetDos(int argc, char* argv[])
 {
 	char   title[MAX_NCHAR];        // Title of system
@@ -2391,69 +2384,9 @@ void DOS::GetDos(int argc, char* argv[])
 	if (!strcmp(argv[2], "-s") || !strcmp(argv[2], "-S"))
 	{
 		vector<int> num;
-		vector<INPUT> data;
-		for (int i = 3; i < argc; i++)
-		{
-			INPUT input;
-			if (!strcmp(argv[i], "all"))
-			{
-				for (int i = 0; i < nant[0]; i++)
-					num.push_back(i + 1);
-			}
-			else if (strstr(argv[i], "-") != NULL) // 
-			{
-				int start, end;
-				sscanf(argv[i], "%d%*c%d", &start, &end);
-				if (start > end || start<1 || end>nant[0])
-				{
-					printf("THE ATOM_INDEX IS ERROR!Please input atoms in 1 <= & <= %d\n", nant[0]);
-					return;
-				}
-				for (int i = start; i < end + 1; i++)
-					num.push_back(i);
-			}
-			else if (IsNum(argv[i]))
-			{
-				if (atoi(argv[i]) <= 0 || atoi(argv[i]) > nant[0])
-				{
-					printf("THE ATOM_INDEX IS ERROR!Please input atoms in 1 <= & <= %d\n", nant[0]);
-					return;
-				}
-				num.push_back(atoi(argv[i]));
-			}
-			else if (!IsNum(argv[i]))
-			{
-				int IsRightelem = 0;
-				for (int j = 0; j < nant[1]; j++)
-				{
-					if (!strcmp(argv[i], elemsym[j]))
-						IsRightelem = 1;
-				}
-				if (IsRightelem == 0)
-				{
-					printf("%s is not in element types.\n", argv[i]);
-					continue;
-				}
-				else
-				{
-					input.elemlabel = argv[i];
-					int cnt = 0;
-					for (int k = 0; k < nant[1]; k++)
-					{
-						if (!strcmp(argv[i], elemsym[k]))
-						{
-							input.head_index = cnt;
-							for (int j = 0; j < typenum[k]; j++)
-								input.num.push_back(j + cnt + 1);
-							data.push_back(input);
-						}
-						cnt += typenum[k];
-					}
-				}
-			}
-		}
-		sort(num.begin(), num.end());
-		num.erase(unique(num.begin(), num.end()), num.end());
+		vector<ATOM_GROUP> data;
+		if (!SelectAtoms(argc, argv, 3, nant, typenum, elemsym, num, &data))
+			return;
 		for (int i = 0; i < num.size(); i++)
 			dos.ADos(num[i], NULL, 0, atoi(ISPIN.c_str()), atoi(LORBIT.c_str()), max_element);
 		for (int i = 0; i < data.size(); i++)
@@ -2463,89 +2396,16 @@ void DOS::GetDos(int argc, char* argv[])
 	if (!strcmp(argv[2], "-sa") || !strcmp(argv[2], "-SA"))	//select atom VASPMATE --dos --sa/-SA (a b c...)/(a-b)
 	{
 		vector<int> num;
-		for (int i = 3; i < argc; i++)
-		{
-			if (!strcmp(argv[i], "all"))
-			{
-				for (int i = 0; i < nant[0]; i++)
-					num.push_back(i + 1);
-				break;
-			}
-			else if (strstr(argv[i], "-") != NULL) // 
-			{
-				int start, end;
-				sscanf(argv[i], "%d%*c%d", &start, &end);
-				if (start > end || start<1 || end>nant[0])
-				{
-					printf("THE ATOM_INDEX IS ERROR!Please input atoms in 1 <= & <= %d\n", nant[0]);
-					return;
-				}
-				for (int i = start; i < end + 1; i++)
-					num.push_back(i);
-			}
-			else if (IsNum(argv[i]))
-			{
-				if (atoi(argv[i]) <= 0 || atoi(argv[i]) > nant[0])
-				{
-					printf("THE ATOM_INDEX IS ERROR!Please input atoms in 1 <= & <= %d\n", nant[0]);
-					return;
-				}
-				num.push_back(atoi(argv[i]));
-			}
-			else if (!IsNum(argv[i]))
-			{
-				printf("Please Input Atom Index!\n");
-				return;
-			}
-		}
-		//erase same value
-		sort(num.begin(), num.end());
-		num.erase(unique(num.begin(), num.end()), num.end());
+		if (!SelectAtoms(argc, argv, 3, nant, typenum, elemsym, num, NULL))
+			return;
 		for (int i = 0; i < num.size(); i++)
 			dos.ADos(num[i], NULL, 0, atoi(ISPIN.c_str()), atoi(LORBIT.c_str()), max_element);
 	}
 	if (!strcmp(argv[2], "-se") || !strcmp(argv[2], "-SE") || !strcmp(argv[2], "-select"))	//select atom VASPMATE --dos --sa/-SA (a b c...)/(a-b)
 	{
-		vector<INPUT> data;
-		for (int i = 3; i < argc; i++)
-		{
-			INPUT input;
-			if (IsNum(argv[i]))
-			{
-				printf("Please Input Element Symbol!\n");
-				return;
-			}
-			else if (!IsNum(argv[i]))
-			{
-				int IsRightelem = 0;
-				for (int j = 0; j < nant[1]; j++)
-				{
-					if (!strcmp(argv[i], elemsym[j]))
-						IsRightelem = 1;
-				}
-				if (IsRightelem == 0)
-				{
-					printf("%s is not in element types.\n", argv[i]);
-					continue;
-				}
-				else
-				{
-					input.elemlabel = argv[i];
-					int cnt = 0;
-					for (int k = 0; k < nant[1]; k++)
-					{
-						if (!strcmp(argv[i], elemsym[k]))
-						{
-							input.head_index = cnt;
-							for (int j = 0; j < typenum[k]; j++)
-								input.num.push_back(j + cnt + 1);
-							data.push_back(input);
-						}
-						cnt += typenum[k];
-					}
-				}
-			}
-		}
+		vector<ATOM_GROUP> data;
+		if (!SelectElements(argc, argv, 3, nant, typenum, elemsym, data))
+			return;
 		for (int i = 0; i < data.size(); i++)
 			for (int j = 0; j < data[i].num.size(); j++)
 				dos.ADos(data[i].num[j], data[i].elemlabel.c_str(), data[i].head_index, atoi(ISPIN.c_str()), atoi(LORBIT.c_str()), max_element);
@@ -2632,57 +2492,13 @@ void DOS::GetDos(int argc, char* argv[])
 			{
 				orb[cnt].push_back(argv[i]);
 				comb.orb.resize(20);
-				if (atoi(LORBIT.c_str()) == 10 && max_element <= 57)
-				{
-					comb.orb = { "s","p","d" };
-				}
-				if (atoi(LORBIT.c_str()) == 10 && max_element > 57)
-				{
-					comb.orb = { "s","p","d","f" };
-				}
-				if (atoi(LORBIT.c_str()) == 11 && max_element <= 57)
-				{
-					comb.orb = { "s","px","py","pz","dxy","dxz","dyz","dx2","dz2" };
-				}
-				if (atoi(LORBIT.c_str()) == 11 && max_element > 57)
-				{
-					comb.orb = { "s","px","py","pz","dxy","dxz","dyz","dx2","dz2","f1","f2","f3","f4","f5","f6","f7" };
-				}
+				comb.orb = AllOrbitalLabels(atoi(LORBIT.c_str()), max_element);
 			}
 			else
 			{
-				if (atoi(LORBIT.c_str()) == 11 && !strcmp(argv[i], "p"))
-				{
-					orb[cnt].push_back("p");
-					comb.orb.push_back("py");
-					comb.orb.push_back("pz");
-					comb.orb.push_back("px");
-				}
-				else if (atoi(LORBIT.c_str()) == 11 && !strcmp(argv[i], "d"))
-				{
-					orb[cnt].push_back("d");
-					comb.orb.push_back("dxy");
-					comb.orb.push_back("dyz");
-					comb.orb.push_back("dz2");
-					comb.orb.push_back("dxz");
-					comb.orb.push_back("dx2");
-				}
-				else if (atoi(LORBIT.c_str()) == 11 && !strcmp(argv[i], "f"))
-				{
-					orb[cnt].push_back("f");
-					comb.orb.push_back("f1");
-					comb.orb.push_back("f2");
-					comb.orb.push_back("f3");
-					comb.orb.push_back("f4");
-					comb.orb.push_back("f5");
-					comb.orb.push_back("f6");
-					comb.orb.push_back("f7");
-				}
-				else
-				{
-					orb[cnt].push_back(argv[i]);
+				orb[cnt].push_back(argv[i]);
+				if (!ExpandOrbitGroup(argv[i], atoi(LORBIT.c_str()), comb.orb))
 					comb.orb.push_back(argv[i]);
-				}
 			}
 			if (i == argc - 1 || (i < argc - 1 && (IsRightOrbit(argv[i], atoi(LORBIT.c_str()), max_element) || !strcmp("all", argv[i])) &&
 				!IsRightOrbit(argv[i + 1], atoi(LORBIT.c_str()), max_element)))

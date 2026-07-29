@@ -10,6 +10,7 @@
 #include<vector>
 #include<string.h>
 #include<map>
+#include"atom_select.h"
 using namespace std;
 typedef struct COMB
 {

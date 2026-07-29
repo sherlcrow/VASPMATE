@@ -2255,13 +2255,6 @@ double BAND::Effective_Mass(int fitting_point, int position, int band_index, boo
 	return em;
 }
 
-typedef struct INPUT
-{
-	vector<int> num;
-	int head_index;
-	string elemlabel;
-}INPUT;
-
 void BAND::getband(int argc, char* argv[])
 {
 	char   title[MAX_NCHAR];        // Title of system
@@ -2327,69 +2320,9 @@ void BAND::getband(int argc, char* argv[])
 	if (!strcmp(argv[2], "-s") || !strcmp(argv[2], "-S") || !strcmp(argv[2], "-hs") || !strcmp(argv[2], "-HS")) // VASPMATE --band -s <atom-index> <element-index>
 	{
 		vector<int> num;
-		vector<INPUT> data;
-		for (int i = 3; i < argc; i++)
-		{
-			INPUT input;
-			if (!strcmp(argv[i], "all"))
-			{
-				for (int i = 0; i < nant[0]; i++)
-					num.push_back(i + 1);
-			}
-			else if (strstr(argv[i], "-") != NULL) // 
-			{
-				int start, end;
-				sscanf(argv[i], "%d%*c%d", &start, &end);
-				if (start > end || start<1 || end>nant[0])
-				{
-					printf("THE ATOM_INDEX IS ERROR!Please input atoms in 1 <= & <= %d\n", nant[0]);
-					return;
-				}
-				for (int i = start; i < end + 1; i++)
-					num.push_back(i);
-			}
-			else if (IsNum(argv[i]))
-			{
-				if (atoi(argv[i]) <= 0 || atoi(argv[i]) > nant[0])
-				{
-					printf("THE ATOM_INDEX IS ERROR!Please input atoms in 1 <= & <= %d\n", nant[0]);
-					return;
-				}
-				num.push_back(atoi(argv[i]));
-			}
-			else if (!IsNum(argv[i]))
-			{
-				int IsRightelem = 0;
-				for (int j = 0; j < nant[1]; j++)
-				{
-					if (!strcmp(argv[i], elemsym[j]))
-						IsRightelem = 1;
-				}
-				if (IsRightelem == 0)
-				{
-					printf("%s is not in element types.\n", argv[i]);
-					continue;
-				}
-				else
-				{
-					input.elemlabel = argv[i];
-					int cnt = 0;
-					for (int k = 0; k < nant[1]; k++)
-					{
-						if (!strcmp(argv[i], elemsym[k]))
-						{
-							input.head_index = cnt;
-							for (int j = 0; j < typenum[k]; j++)
-								input.num.push_back(j + cnt + 1);
-							data.push_back(input);
-						}
-						cnt += typenum[k];
-					}
-				}
-			}
-		}
-		sort(num.begin(), num.end());
-		num.erase(unique(num.begin(), num.end()), num.end());
+		vector<ATOM_GROUP> data;
+		if (!SelectAtoms(argc, argv, 3, nant, typenum, elemsym, num, &data))
+			return;
 		for (int i = 0; i < num.size(); i++)
 			Aband(num[i], NULL, 0, atoi(ISPIN.c_str()), atoi(LORBIT.c_str()), max_element, kline, efermi);
 		for (int i = 0; i < data.size(); i++)
@@ -2400,89 +2333,16 @@ void BAND::getband(int argc, char* argv[])
 	if (!strcmp(argv[2], "-sa") || !strcmp(argv[2], "-SA") || !strcmp(argv[2], "-hsa") || !strcmp(argv[2], "-HSA"))	// output select atoms
 	{
 		vector<int> num;
-		for (int i = 3; i < argc; i++)
-		{
-			if (!strcmp(argv[i], "all"))
-			{
-				for (int i = 0; i < nant[0]; i++)
-					num.push_back(i + 1);
-				break;
-			}
-			else if (strstr(argv[i], "-") != NULL) // 
-			{
-				int start, end;
-				sscanf(argv[i], "%d%*c%d", &start, &end);
-				if (start > end || start<1 || end>nant[0])
-				{
-					printf("THE ATOM_INDEX IS ERROR!Please input atoms in 1 <= & <= %d\n", nant[0]);
-					return;
-				}
-				for (int i = start; i < end + 1; i++)
-					num.push_back(i);
-			}
-			else if (IsNum(argv[i]))
-			{
-				if (atoi(argv[i]) <= 0 || atoi(argv[i]) > nant[0])
-				{
-					printf("THE ATOM_INDEX IS ERROR!Please input atoms in 1 <= & <= %d\n", nant[0]);
-					return;
-				}
-				num.push_back(atoi(argv[i]));
-			}
-			else if (!IsNum(argv[i]))
-			{
-				printf("Please Input Atom Index!\n");
-				return;
-			}
-		}
-		//erase same value
-		sort(num.begin(), num.end());
-		num.erase(unique(num.begin(), num.end()), num.end());
+		if (!SelectAtoms(argc, argv, 3, nant, typenum, elemsym, num, NULL))
+			return;
 		for (int i = 0; i < num.size(); i++)
 			Aband(num[i], NULL, 0, atoi(ISPIN.c_str()), atoi(LORBIT.c_str()), max_element, kline, efermi);
 	}
 	if (!strcmp(argv[2], "-se") || !strcmp(argv[2], "-SE") || !strcmp(argv[2], "-hsa") || !strcmp(argv[2], "-HSA"))	// output select elements
 	{
-		vector<INPUT> data;
-		for (int i = 3; i < argc; i++)
-		{
-			INPUT input;
-			if (IsNum(argv[i]))
-			{
-				printf("Please Input Element Symbol!\n");
-				return;
-			}
-			else if (!IsNum(argv[i]))
-			{
-				int IsRightelem = 0;
-				for (int j = 0; j < nant[1]; j++)
-				{
-					if (!strcmp(argv[i], elemsym[j]))
-						IsRightelem = 1;
-				}
-				if (IsRightelem == 0)
-				{
-					printf("%s is not in element types.\n", argv[i]);
-					continue;
-				}
-				else
-				{
-					input.elemlabel = argv[i];
-					int cnt = 0;
-					for (int k = 0; k < nant[1]; k++)
-					{
-						if (!strcmp(argv[i], elemsym[k]))
-						{
-							input.head_index = cnt;
-							for (int j = 0; j < typenum[k]; j++)
-								input.num.push_back(j + cnt + 1);
-							data.push_back(input);
-						}
-						cnt += typenum[k];
-					}
-				}
-			}
-		}
+		vector<ATOM_GROUP> data;
+		if (!SelectElements(argc, argv, 3, nant, typenum, elemsym, data))
+			return;
 		for (int i = 0; i < data.size(); i++)
 			for (int j = 0; j < data[i].num.size(); j++)
 			{
@@ -2514,103 +2374,14 @@ void BAND::getband(int argc, char* argv[])
 		{
 			if (!IsRightOrbit(argv[i], atoi(LORBIT.c_str()), max_element) && strcmp(argv[i], "all"))
 				ind.push_back(argv[i]);
-			else if (atoi(LORBIT.c_str()) == 11 && !strcmp(argv[i], "p"))
-			{
-				orb.push_back("py");
-				orb.push_back("pz");
-				orb.push_back("px");
-			}
-			else if (atoi(LORBIT.c_str()) == 11 && !strcmp(argv[i], "d"))
-			{
-				orb.push_back("dxy");
-				orb.push_back("dyz");
-				orb.push_back("dz2");
-				orb.push_back("dxz");
-				orb.push_back("dx2");
-			}
-			else if (atoi(LORBIT.c_str()) == 11 && !strcmp(argv[i], "f"))
-			{
-				orb.push_back("f1");
-				orb.push_back("f2");
-				orb.push_back("f3");
-				orb.push_back("f4");
-				orb.push_back("f5");
-				orb.push_back("f6");
-				orb.push_back("f7");
-			}
-			else
+			else if (!ExpandOrbitGroup(argv[i], atoi(LORBIT.c_str()), orb))
 				orb.push_back(argv[i]);
 		}
 		vector<int> num;
-		for (int i = 0; i < ind.size(); i++)
-		{
-			if (IsNum(ind[i]))
-			{
-				if (atoi(ind[i].c_str()) <= 0 || atoi(ind[i].c_str()) > nant[0])
-				{
-					printf("THE ATOM_INDEX IS ERROR!Please input atoms in 1 <= & <= %d\n", nant[0]);
-					return;
-				}
-				num.push_back(atoi(ind[i].c_str()));
-			}
-			else if (strstr(ind[i].c_str(), "-") != NULL)
-			{
-				int start, end;
-				sscanf(ind[i].c_str(), "%d%*c%d", &start, &end);
-				if (start > end || start < 1 || end > nant[0])
-				{
-					printf("THE ATOM_INDEX IS ERROR!Please input atoms in 1 <= & <= %d\n", nant[0]);
-					return;
-				}
-				for (int i = start; i < end + 1; i++)
-					num.push_back(i);
-			}
-			else
-			{
-				//check symbol is right element
-				int IsRightelem = 0;
-				for (int j = 0; j < nant[1]; j++)
-				{
-					if (ind[i] == elemsym[j])
-						IsRightelem = 1;
-				}
-				if (IsRightelem == 0)
-				{
-					printf("%s are not in element types!\n", ind[i].c_str());
-					return;
-				}
-				//tran element to atom index
-				int cnt = 0;
-				for (int k = 0; k < nant[1]; k++)
-				{
-					if (ind[i] == elemsym[k])
-					{
-						for (int j = 0; j < typenum[k]; j++)
-							num.push_back(j + cnt + 1);
-					}
-					cnt += typenum[k];
-				}
-			}
-		}
+		if (!ResolveAtomTokens(ind, nant, typenum, elemsym, num))
+			return;
 		if (find(orb.begin(), orb.end(), "all") != orb.end())
-		{
-			if (atoi(LORBIT.c_str()) == 10 && max_element <= 57)
-			{
-				orb = { "s","p","d" };
-			}
-			if (atoi(LORBIT.c_str()) == 10 && max_element > 57)
-			{
-				orb = { "s","p","d","f" };
-			}
-			if (atoi(LORBIT.c_str()) == 11 && max_element <= 57)
-			{
-				orb = { "s","px","py","pz","dxy","dxz","dyz","dx2","dz2" };
-			}
-			if (atoi(LORBIT.c_str()) == 11 && max_element > 57)
-			{
-				orb = { "s","px","py","pz","dxy","dxz","dyz","dx2","dz2","f1","f2","f3","f4","f5","f6","f7" };
-			}
-		}
+			orb = AllOrbitalLabels(atoi(LORBIT.c_str()), max_element);
 		vector<string> select(nant[0], "F");
 		for (int i = 0; i < num.size(); i++)
 			select[num[i] - 1] = "T";
@@ -2635,15 +2406,7 @@ void BAND::getband(int argc, char* argv[])
 		FILE* fp2 = fopen(Select_file, "w");
 		fprintf(fp2, "ORBITALS_ID  ORBITAL_LABEL  SELECTED?\n");
 		vector<int> orbit_ind;
-		vector<string> orbit;
-		if (atoi(LORBIT.c_str()) == 10 && max_element <= 57)
-			orbit = { "s","p","d" };
-		if (atoi(LORBIT.c_str()) == 10 && max_element > 57)
-			orbit = { "s","p","d","f" };
-		if (atoi(LORBIT.c_str()) == 11 && max_element <= 57)
-			orbit = { "s","py","pz","px","dxy","dyz","dz2","dxz","dx2" };
-		if (atoi(LORBIT.c_str()) == 11 && max_element > 57)
-			orbit = { "s","py","pz","px","dxy","dyz","dz2","dxz","dx2","f1","f2","f3","f4","f5","f6","f7" };
+		vector<string> orbit = ProjectedOrbitalLabels(atoi(LORBIT.c_str()), max_element);
 		for (int i = 0; i < orbit.size(); i++)
 		{
 			fprintf(fp2, "   %2d            %3s            %s\n", i + 1, orbit[i].c_str(), (find(orb.begin(), orb.end(), orbit[i]) == orb.end() ? "F" : "T"));

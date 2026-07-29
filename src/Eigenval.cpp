@@ -345,44 +345,14 @@ void EIGENVAL::TranEigenToFermiSurface(double efermi, string LORBIT, vector<vect
 		start_orbit_argv = 3;
 	for (int i = start_orbit_argv; i < argc; i++)
 	{
-		if (atoi(LORBIT.c_str()) == 11 && !strcmp(argv[i], "p"))
-		{
-			orb.push_back("py");
-			orb.push_back("pz");
-			orb.push_back("px");
-		}
-		else if (atoi(LORBIT.c_str()) == 11 && !strcmp(argv[i], "d"))
-		{
-			orb.push_back("dxy");
-			orb.push_back("dyz");
-			orb.push_back("dz2");
-			orb.push_back("dxz");
-			orb.push_back("dx2");
-		}
-		else if (atoi(LORBIT.c_str()) == 11 && !strcmp(argv[i], "f"))
-		{
-			orb.push_back("f1");
-			orb.push_back("f2");
-			orb.push_back("f3");
-			orb.push_back("f4");
-			orb.push_back("f5");
-			orb.push_back("f6");
-			orb.push_back("f7");
-		}
-		else if (!IsRightOrbit(argv[i], atoi(LORBIT.c_str()), max_element))
+		if (ExpandOrbitGroup(argv[i], atoi(LORBIT.c_str()), orb))
+			continue;
+		if (!IsRightOrbit(argv[i], atoi(LORBIT.c_str()), max_element))
 			ind.push_back(argv[i]);
 		else
 			orb.push_back(argv[i]);
 	}
-	vector<string> orbit;
-	if (atoi(LORBIT.c_str()) == 10 && max_element <= 57)
-		orbit = { "s","p","d" };
-	if (atoi(LORBIT.c_str()) == 10 && max_element > 57)
-		orbit = { "s","p","d","f" };
-	if (atoi(LORBIT.c_str()) == 11 && max_element <= 57)
-		orbit = { "s","py","pz","px","dxy","dyz","dz2","dxz","dx2" };
-	if (atoi(LORBIT.c_str()) == 11 && max_element > 57)
-		orbit = { "s","py","pz","px","dxy","dyz","dz2","dxz","dx2","f1","f2","f3","f4","f5","f6","f7" };
+	vector<string> orbit = ProjectedOrbitalLabels(atoi(LORBIT.c_str()), max_element);
 	vector<int> num, orbit_ind;
 	if (ind.empty() && !orb.empty())
 	{
@@ -396,111 +366,15 @@ void EIGENVAL::TranEigenToFermiSurface(double efermi, string LORBIT, vector<vect
 	}
 	else if (orb.empty() && !ind.empty())
 	{
-		for (int i = 0; i < ind.size(); i++)
-		{
-			if (IsNum(ind[i]))
-			{
-				if (atoi(ind[i].c_str()) <= 0 || atoi(ind[i].c_str()) > pos.nant[0])
-				{
-					printf("THE ATOM_INDEX IS ERROR!Please input atoms in 1 <= & <= %d\n", pos.nant[0]);
-					return;
-				}
-				num.push_back(atoi(ind[i].c_str()));
-			}
-			else if (strstr(ind[i].c_str(), "-") != NULL)
-			{
-				int start, end;
-				sscanf(ind[i].c_str(), "%d%*c%d", &start, &end);
-				if (start > end || start < 1 || end > pos.nant[0])
-				{
-					printf("THE ATOM_INDEX IS ERROR!Please input atoms in 1 <= & <= %d\n", pos.nant[0]);
-					return;
-				}
-				for (int i = start; i < end + 1; i++)
-					num.push_back(i);
-			}
-			else
-			{
-				//check symbol is right element
-				int IsRightelem = 0;
-				for (int j = 0; j < pos.nant[1]; j++)
-				{
-					if (ind[i] == pos.elemsym[j])
-						IsRightelem = 1;
-				}
-				if (IsRightelem == 0)
-				{
-					printf("%s are not in element types!\n", ind[i].c_str());
-					return;
-				}
-				//tran element to atom index
-				int cnt = 0;
-				for (int k = 0; k < pos.nant[1]; k++)
-				{
-					if (ind[i] == pos.elemsym[k])
-					{
-						for (int j = 0; j < pos.typenum[k]; j++)
-							num.push_back(j + cnt + 1);
-					}
-					cnt += pos.typenum[k];
-				}
-			}
-		}
+		if (!ResolveAtomTokens(ind, pos.nant, pos.typenum, pos.elemsym, num))
+			return;
 		for (int i = 0; i < orbit.size(); i++)
 			orbit_ind.push_back(i);
 	}
 	else if (!orb.empty() && !ind.empty())
 	{
-		for (int i = 0; i < ind.size(); i++)
-		{
-			if (IsNum(ind[i]))
-			{
-				if (atoi(ind[i].c_str()) <= 0 || atoi(ind[i].c_str()) > pos.nant[0])
-				{
-					printf("THE ATOM_INDEX IS ERROR!Please input atoms in 1 <= & <= %d\n", pos.nant[0]);
-					return;
-				}
-				num.push_back(atoi(ind[i].c_str()));
-			}
-			else if (strstr(ind[i].c_str(), "-") != NULL)
-			{
-				int start, end;
-				sscanf(ind[i].c_str(), "%d%*c%d", &start, &end);
-				if (start > end || start < 1 || end > pos.nant[0])
-				{
-					printf("THE ATOM_INDEX IS ERROR!Please input atoms in 1 <= & <= %d\n", pos.nant[0]);
-					return;
-				}
-				for (int i = start; i < end + 1; i++)
-					num.push_back(i);
-			}
-			else
-			{
-				//check symbol is right element
-				int IsRightelem = 0;
-				for (int j = 0; j < pos.nant[1]; j++)
-				{
-					if (ind[i] == pos.elemsym[j])
-						IsRightelem = 1;
-				}
-				if (IsRightelem == 0)
-				{
-					printf("%s are not in element types!\n", ind[i].c_str());
-					return;
-				}
-				//tran element to atom index
-				int cnt = 0;
-				for (int k = 0; k < pos.nant[1]; k++)
-				{
-					if (ind[i] == pos.elemsym[k])
-					{
-						for (int j = 0; j < pos.typenum[k]; j++)
-							num.push_back(j + cnt + 1);
-					}
-					cnt += pos.typenum[k];
-				}
-			}
-		}
+		if (!ResolveAtomTokens(ind, pos.nant, pos.typenum, pos.elemsym, num))
+			return;
 		orb = orbit;
 		for (int i = 0; i < orbit.size(); i++)
 		{
