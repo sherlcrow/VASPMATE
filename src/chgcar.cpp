@@ -39,7 +39,7 @@ void CHGCAR::readchgcar(const char file[])
 		}
 		else if (strstr(buf, "augmentation") == NULL)
 		{
-			strcpy(this->Separator, buf);
+			snprintf(this->Separator, sizeof(this->Separator), "%s", buf);
 			break;
 		}
 		else
@@ -76,6 +76,8 @@ void CHGCAR::operator_bader(int argc, char* argv[])
 	chg.readchgcar(argv[2]);*/
 	//writechgcar(argv[3], chg.pos, chg.chg_size, chg.chg, chg.chg_aug,
 	//	chg.Separator, chg.mag_size, chg.mag, chg.mag_aug, 1);
+	if (argc < 3)
+		return;
 	if (!strcmp(argv[2], "-comb"))
 	{
 		if (argc < 5)
@@ -128,6 +130,8 @@ CHGCAR CHGCAR::operator_cdd(CHGCAR chg1, CHGCAR chg2, bool oper)
 
 void CHGCAR::series_oper(int argc, char* argv[], bool oper)
 {
+	if (argc < 4)
+		return;
 	CHGCAR chg;
 	chg.readchgcar(argv[3]);
 	for (int i = 4; i < argc; i++)

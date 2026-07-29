@@ -552,7 +552,7 @@ void EV_affine(const char file1[], char model[], char mode[], double init_value,
 				defvect[2][1] *= 2;
 			}
 		}
-		sprintf(file_name[i], "AFFPOS_%.4lf", current_strain);
+		snprintf(file_name[i], sizeof(file_name[i]), "AFFPOS_%.4lf", current_strain);
 		fprintf(fp, "FILE NAME: %s\n", file_name[i]);
 		fclose(fp);
 		FILE* fp_aff = fopen(file_name[i], "w");
@@ -648,7 +648,7 @@ void EV_alias_tensile(const char file[], char mode[], double istart, double iend
 		double vec_e[3][3] = { 0 };
 		FILE* fp = fopen("structure_operator", "at+");
 		double current = istart + ispacing * i;
-		sprintf(file_name[i], "ALIPOS_%.4lf", current);
+		snprintf(file_name[i], sizeof(file_name[i]), "ALIPOS_%.4lf", current);
 		fprintf(fp, "FILE NAME: %s\n", file_name[i]);
 		fclose(fp);
 		FILE* fp_ali = fopen(file_name[i], "w");
@@ -739,7 +739,7 @@ void EV_alias_shear(const char file[], char mode[], double istart1, double iend1
 		FILE* fp = fopen("structure_operator", "at+");
 		double current1 = min(iend1, istart1 + ispacing1 * i);
 		double current2 = min(iend2, istart2 + ispacing2 * i);
-		sprintf(file_name[i], "ALIPOS_%.4lf_%.4lf", current1, current2);
+		snprintf(file_name[i], sizeof(file_name[i]), "ALIPOS_%.4lf_%.4lf", current1, current2);
 		fprintf(fp, "FILE NAME: %s\n", file_name[i]);
 		fclose(fp);
 		FILE* fp_ali = fopen(file_name[i], "w");

@@ -75,8 +75,13 @@ void pot_merge(const char file[], char mode[], vector<string> label)
 	fclose(fp1);
 	remove("POTCAR");
 	struct passwd* pw = getpwuid(getuid());
-	char potpath[100];
-	sprintf(potpath, "%s/%s", pw->pw_dir, ".potpath");
+	if (pw == NULL)
+	{
+		printf("CANNOT DETERMINE HOME DIRECTORY!\n");
+		return;
+	}
+	char potpath[1024];
+	snprintf(potpath, sizeof(potpath), "%s/%s", pw->pw_dir, ".potpath");
 	string postfix;
 	if (label.size() != 0)
 	{
@@ -93,31 +98,31 @@ void pot_merge(const char file[], char mode[], vector<string> label)
 		if (!strcmp("-PBE", mode))
 		{
 			string PBE_PATH = getpath(potpath, "PBE");
-			char potcar[100];
+			char potcar[2048];
 			if (label.size() == 0)
-				sprintf(potcar, "%s/POT_%d", PBE_PATH.c_str(), elemnum[i]);
+				snprintf(potcar, sizeof(potcar), "%s/POT_%d", PBE_PATH.c_str(), elemnum[i]);
 			else
-				sprintf(potcar, "%s/POT_%d_%s", PBE_PATH.c_str(), elemnum[i], postfix.c_str());
+				snprintf(potcar, sizeof(potcar), "%s/POT_%d_%s", PBE_PATH.c_str(), elemnum[i], postfix.c_str());
 			cat_file(potcar, "POTCAR");
 		}
 		else if (!strcmp("-LDA", mode))
 		{
 			string LDA_PATH = getpath(potpath, "LDA");
-			char potcar[100];
+			char potcar[2048];
 			if (label.size() == 0)
-				sprintf(potcar, "%s/POT_%d", LDA_PATH.c_str(), elemnum[i]);
+				snprintf(potcar, sizeof(potcar), "%s/POT_%d", LDA_PATH.c_str(), elemnum[i]);
 			else
-				sprintf(potcar, "%s/POT_%d_%s", LDA_PATH.c_str(), elemnum[i], postfix.c_str());
+				snprintf(potcar, sizeof(potcar), "%s/POT_%d_%s", LDA_PATH.c_str(), elemnum[i], postfix.c_str());
 			cat_file(potcar, "POTCAR");
 		}
 		else if (!strcmp("-GGA", mode))
 		{
 			string GGA_PATH = getpath(potpath, "GGA");
-			char potcar[100];
+			char potcar[2048];
 			if (label.size() == 0)
-				sprintf(potcar, "%s/POT_%d", GGA_PATH.c_str(), elemnum[i]);
+				snprintf(potcar, sizeof(potcar), "%s/POT_%d", GGA_PATH.c_str(), elemnum[i]);
 			else
-				sprintf(potcar, "%s/POT_%d_%s", GGA_PATH.c_str(), elemnum[i], postfix.c_str());
+				snprintf(potcar, sizeof(potcar), "%s/POT_%d_%s", GGA_PATH.c_str(), elemnum[i], postfix.c_str());
 			cat_file(potcar, "POTCAR");
 		}
 	}
@@ -156,8 +161,8 @@ void pot_merge_element(vector<string> element, char mode[], vector<string> label
 		chdir("../");
 	}
 	chdir(cur_dir);
-	char potpath[100];
-	sprintf(potpath, "%s/%s", path.c_str(), ".potpath");
+	char potpath[1024];
+	snprintf(potpath, sizeof(potpath), "%s/%s", path.c_str(), ".potpath");
 	string postfix;
 	if (label.size() != 0)
 	{
@@ -181,31 +186,31 @@ void pot_merge_element(vector<string> element, char mode[], vector<string> label
 		if (!strcmp("-PBE", mode))
 		{
 			string PBE_PATH = getpath(potpath, "PBE");
-			char potcar[100];
+			char potcar[2048];
 			if (label.size() == 0)
-				sprintf(potcar, "%s/POT_%d", PBE_PATH.c_str(), elemnum[i]);
+				snprintf(potcar, sizeof(potcar), "%s/POT_%d", PBE_PATH.c_str(), elemnum[i]);
 			else
-				sprintf(potcar, "%s/POT_%d_%s", PBE_PATH.c_str(), elemnum[i], postfix.c_str());
+				snprintf(potcar, sizeof(potcar), "%s/POT_%d_%s", PBE_PATH.c_str(), elemnum[i], postfix.c_str());
 			cat_file(potcar, "POTCAR");
 		}
 		else if (!strcmp("-LDA", mode))
 		{
 			string LDA_PATH = getpath(potpath, "LDA");
-			char potcar[100];
+			char potcar[2048];
 			if (label.size() == 0)
-				sprintf(potcar, "%s/POT_%d", LDA_PATH.c_str(), elemnum[i]);
+				snprintf(potcar, sizeof(potcar), "%s/POT_%d", LDA_PATH.c_str(), elemnum[i]);
 			else
-				sprintf(potcar, "%s/POT_%d_%s", LDA_PATH.c_str(), elemnum[i], postfix.c_str());
+				snprintf(potcar, sizeof(potcar), "%s/POT_%d_%s", LDA_PATH.c_str(), elemnum[i], postfix.c_str());
 			cat_file(potcar, "POTCAR");
 		}
 		else if (!strcmp("-GGA", mode))
 		{
 			string GGA_PATH = getpath(potpath, "GGA");
-			char potcar[100];
+			char potcar[2048];
 			if (label.size() == 0)
-				sprintf(potcar, "%s/POT_%d", GGA_PATH.c_str(), elemnum[i]);
+				snprintf(potcar, sizeof(potcar), "%s/POT_%d", GGA_PATH.c_str(), elemnum[i]);
 			else
-				sprintf(potcar, "%s/POT_%d_%s", GGA_PATH.c_str(), elemnum[i], postfix.c_str());
+				snprintf(potcar, sizeof(potcar), "%s/POT_%d_%s", GGA_PATH.c_str(), elemnum[i], postfix.c_str());
 			cat_file(potcar, "POTCAR");
 		}
 	}

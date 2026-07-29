@@ -48,7 +48,7 @@ vector<int> TranArgvToAtomIndex(int argc, char* argv[], int nant[], int typenum[
 		for (int j = 0; j < typenum[i]; j++)
 		{
 			char elem[20];
-			sprintf(elem, "%s%d", elemsym[i], j + 1);
+			snprintf(elem, sizeof(elem), "%s%d", elemsym[i], j + 1);
 			elemlabel.push_back(elem);
 		}
 	}
@@ -591,17 +591,17 @@ void DOS::ADos(int num, const char elemlabel[], int headind, int ISPIN, int LORB
 	}
 	if (ISPIN == 1 && LORBIT == 10)
 	{
-		char file[20];
-		char _file[20];
+		char file[64];
+		char _file[64];
 		if (elemlabel == NULL)
 		{
-			sprintf(file, "PDOS_A%d.dat", num);
-			sprintf(_file, "IPDOS_A%d.dat", num);
+			snprintf(file, sizeof(file), "PDOS_A%d.dat", num);
+			snprintf(_file, sizeof(_file), "IPDOS_A%d.dat", num);
 		}
 		else
 		{
-			sprintf(file, "PDOS_%s%d.dat", elemlabel, num - headind);
-			sprintf(_file, "IPDOS_%s%d.dat", elemlabel, num - headind);
+			snprintf(file, sizeof(file), "PDOS_%s%d.dat", elemlabel, num - headind);
+			snprintf(_file, sizeof(_file), "IPDOS_%s%d.dat", elemlabel, num - headind);
 		}
 		FILE* fp = fopen(file, "w");
 		FILE* _fp = fopen(_file, "w");
@@ -662,17 +662,17 @@ void DOS::ADos(int num, const char elemlabel[], int headind, int ISPIN, int LORB
 	}
 	if (ISPIN == 1 && LORBIT == 11)
 	{
-		char file[20];
-		char _file[20];
+		char file[64];
+		char _file[64];
 		if (elemlabel == NULL)
 		{
-			sprintf(file, "PDOS_A%d.dat", num);
-			sprintf(_file, "IPDOS_A%d.dat", num);
+			snprintf(file, sizeof(file), "PDOS_A%d.dat", num);
+			snprintf(_file, sizeof(_file), "IPDOS_A%d.dat", num);
 		}
 		else
 		{
-			sprintf(file, "PDOS_%s%d.dat", elemlabel, num - headind);
-			sprintf(_file, "IPDOS_%s%d.dat", elemlabel, num - headind);
+			snprintf(file, sizeof(file), "PDOS_%s%d.dat", elemlabel, num - headind);
+			snprintf(_file, sizeof(_file), "IPDOS_%s%d.dat", elemlabel, num - headind);
 		}
 		FILE* fp = fopen(file, "w");
 		FILE* _fp = fopen(_file, "w");
@@ -733,20 +733,20 @@ void DOS::ADos(int num, const char elemlabel[], int headind, int ISPIN, int LORB
 	}
 	if (ISPIN == 2 && LORBIT == 10)
 	{
-		char file1[20], file2[20], _file1[20], _file2[20];
+		char file1[64], file2[64], _file1[64], _file2[64];
 		if (elemlabel == NULL)
 		{
-			sprintf(file1, "PDOS_A%d_UP.dat", num);
-			sprintf(file2, "PDOS_A%d_DW.dat", num);
-			sprintf(_file1, "IPDOS_A%d_UP.dat", num);
-			sprintf(_file2, "IPDOS_A%d_DW.dat", num);
+			snprintf(file1, sizeof(file1), "PDOS_A%d_UP.dat", num);
+			snprintf(file2, sizeof(file2), "PDOS_A%d_DW.dat", num);
+			snprintf(_file1, sizeof(_file1), "IPDOS_A%d_UP.dat", num);
+			snprintf(_file2, sizeof(_file2), "IPDOS_A%d_DW.dat", num);
 		}
 		else
 		{
-			sprintf(file1, "PDOS_%s%d_UP.dat", elemlabel, num - headind);
-			sprintf(file2, "PDOS_%s%d_DW.dat", elemlabel, num - headind);
-			sprintf(_file1, "IPDOS_%s%d_UP.dat", elemlabel, num - headind);
-			sprintf(_file2, "IPDOS_%s%d_DW.dat", elemlabel, num - headind);
+			snprintf(file1, sizeof(file1), "PDOS_%s%d_UP.dat", elemlabel, num - headind);
+			snprintf(file2, sizeof(file2), "PDOS_%s%d_DW.dat", elemlabel, num - headind);
+			snprintf(_file1, sizeof(_file1), "IPDOS_%s%d_UP.dat", elemlabel, num - headind);
+			snprintf(_file2, sizeof(_file2), "IPDOS_%s%d_DW.dat", elemlabel, num - headind);
 		}
 		FILE* fp1 = fopen(file1, "w");
 		FILE* fp2 = fopen(file2, "w");
@@ -847,20 +847,20 @@ void DOS::ADos(int num, const char elemlabel[], int headind, int ISPIN, int LORB
 	}
 	if (ISPIN == 2 && LORBIT == 11)
 	{
-		char file1[20], file2[20], _file1[20], _file2[20];
+		char file1[64], file2[64], _file1[64], _file2[64];
 		if (elemlabel == NULL)
 		{
-			sprintf(file1, "PDOS_A%d_UP.dat", num);
-			sprintf(file2, "PDOS_A%d_DW.dat", num);
-			sprintf(_file1, "IPDOS_A%d_UP.dat", num);
-			sprintf(_file2, "IPDOS_A%d_DW.dat", num);
+			snprintf(file1, sizeof(file1), "PDOS_A%d_UP.dat", num);
+			snprintf(file2, sizeof(file2), "PDOS_A%d_DW.dat", num);
+			snprintf(_file1, sizeof(_file1), "IPDOS_A%d_UP.dat", num);
+			snprintf(_file2, sizeof(_file2), "IPDOS_A%d_DW.dat", num);
 		}
 		else
 		{
-			sprintf(file1, "PDOS_%s%d_UP.dat", elemlabel, num - headind);
-			sprintf(file2, "PDOS_%s%d_DW.dat", elemlabel, num - headind);
-			sprintf(_file1, "IPDOS_%s%d_UP.dat", elemlabel, num - headind);
-			sprintf(_file2, "IPDOS_%s%d_DW.dat", elemlabel, num - headind);
+			snprintf(file1, sizeof(file1), "PDOS_%s%d_UP.dat", elemlabel, num - headind);
+			snprintf(file2, sizeof(file2), "PDOS_%s%d_DW.dat", elemlabel, num - headind);
+			snprintf(_file1, sizeof(_file1), "IPDOS_%s%d_UP.dat", elemlabel, num - headind);
+			snprintf(_file2, sizeof(_file2), "IPDOS_%s%d_DW.dat", elemlabel, num - headind);
 		}
 		FILE* fp1 = fopen(file1, "w");
 		FILE* fp2 = fopen(file2, "w");
@@ -988,9 +988,9 @@ void DOS::EDos(vector<string> element, int typenum[], char elemsym[][3], int nan
 		{
 			if (ISPIN == 1 && LORBIT == 10)
 			{
-				sprintf(file[i], "PDOS_%s.dat", elemsym[i]);
+				snprintf(file[i], sizeof(file[i]), "PDOS_%s.dat", elemsym[i]);
 				FILE* fp = fopen(file[i], "w");
-				sprintf(_file[i], "IPDOS_%s.dat", elemsym[i]);
+				snprintf(_file[i], sizeof(_file[i]), "IPDOS_%s.dat", elemsym[i]);
 				FILE* _fp = fopen(_file[i], "w");
 				if (max_element <= 57)
 				{
@@ -1059,9 +1059,9 @@ void DOS::EDos(vector<string> element, int typenum[], char elemsym[][3], int nan
 			}
 			if (ISPIN == 1 && LORBIT == 11)
 			{
-				sprintf(file[i], "PDOS_%s.dat", elemsym[i]);
+				snprintf(file[i], sizeof(file[i]), "PDOS_%s.dat", elemsym[i]);
 				FILE* fp = fopen(file[i], "w");
-				sprintf(_file[i], "IPDOS_%s.dat", elemsym[i]);
+				snprintf(_file[i], sizeof(_file[i]), "IPDOS_%s.dat", elemsym[i]);
 				FILE* _fp = fopen(_file[i], "w");
 				if (max_element <= 57)
 				{
@@ -1130,13 +1130,13 @@ void DOS::EDos(vector<string> element, int typenum[], char elemsym[][3], int nan
 			}
 			if (ISPIN == 2 && LORBIT == 10)
 			{
-				sprintf(file1[i], "PDOS_%s_UP.dat", elemsym[i]);
+				snprintf(file1[i], sizeof(file1[i]), "PDOS_%s_UP.dat", elemsym[i]);
 				FILE* fp1 = fopen(file1[i], "w");
-				sprintf(file2[i], "PDOS_%s_DW.dat", elemsym[i]);
+				snprintf(file2[i], sizeof(file2[i]), "PDOS_%s_DW.dat", elemsym[i]);
 				FILE* fp2 = fopen(file2[i], "w");
-				sprintf(_file1[i], "IPDOS_%s_UP.dat", elemsym[i]);
+				snprintf(_file1[i], sizeof(_file1[i]), "IPDOS_%s_UP.dat", elemsym[i]);
 				FILE* _fp1 = fopen(_file1[i], "w");
-				sprintf(_file2[i], "IPDOS_%s_DW.dat", elemsym[i]);
+				snprintf(_file2[i], sizeof(_file2[i]), "IPDOS_%s_DW.dat", elemsym[i]);
 				FILE* _fp2 = fopen(_file2[i], "w");
 				if (max_element <= 57)
 				{
@@ -1259,13 +1259,13 @@ void DOS::EDos(vector<string> element, int typenum[], char elemsym[][3], int nan
 			}
 			if (ISPIN == 2 && LORBIT == 11)
 			{
-				sprintf(file1[i], "PDOS_%s_UP.dat", elemsym[i]);
+				snprintf(file1[i], sizeof(file1[i]), "PDOS_%s_UP.dat", elemsym[i]);
 				FILE* fp1 = fopen(file1[i], "w");
-				sprintf(file2[i], "PDOS_%s_DW.dat", elemsym[i]);
+				snprintf(file2[i], sizeof(file2[i]), "PDOS_%s_DW.dat", elemsym[i]);
 				FILE* fp2 = fopen(file2[i], "w");
-				sprintf(_file1[i], "IPDOS_%s_UP.dat", elemsym[i]);
+				snprintf(_file1[i], sizeof(_file1[i]), "IPDOS_%s_UP.dat", elemsym[i]);
 				FILE* _fp1 = fopen(_file1[i], "w");
-				sprintf(_file2[i], "IPDOS_%s_DW.dat", elemsym[i]);
+				snprintf(_file2[i], sizeof(_file2[i]), "IPDOS_%s_DW.dat", elemsym[i]);
 				FILE* _fp2 = fopen(_file2[i], "w");
 				fprintf(fp1, "     #Energy           s          py          pz          px         dxy        dyz         dz2         dxz         dx2       tot  \n");
 				fprintf(_fp1, "     #Energy           s          py          pz          px         dxy        dyz         dz2         dxz         dx2       tot  \n");
@@ -1398,11 +1398,11 @@ void DOS::SDos(vector<int> num, string postfix, int max_element, int ISPIN, int 
 {
 	if (ISPIN == 1 && LORBIT == 10)
 	{
-		char sum_file[50];
-		sprintf(sum_file, "PDOS_SUM_%s.dat", postfix.c_str());
+		char sum_file[256];
+		snprintf(sum_file, sizeof(sum_file), "PDOS_SUM_%s.dat", postfix.c_str());
 		FILE* fp = fopen(sum_file, "w");
-		char _sum_file[50];
-		sprintf(_sum_file, "IPDOS_SUM_%s.dat", postfix.c_str());
+		char _sum_file[256];
+		snprintf(_sum_file, sizeof(_sum_file), "IPDOS_SUM_%s.dat", postfix.c_str());
 		FILE* _fp = fopen(_sum_file, "w");
 		if (max_element <= 57)
 		{
@@ -1471,11 +1471,11 @@ void DOS::SDos(vector<int> num, string postfix, int max_element, int ISPIN, int 
 	}
 	if (ISPIN == 1 && LORBIT == 11)
 	{
-		char sum_file[50];
-		sprintf(sum_file, "PDOS_SUM_%s.dat", postfix.c_str());
+		char sum_file[256];
+		snprintf(sum_file, sizeof(sum_file), "PDOS_SUM_%s.dat", postfix.c_str());
 		FILE* fp = fopen(sum_file, "w");
-		char _sum_file[50];
-		sprintf(_sum_file, "IPDOS_SUM_%s.dat", postfix.c_str());
+		char _sum_file[256];
+		snprintf(_sum_file, sizeof(_sum_file), "IPDOS_SUM_%s.dat", postfix.c_str());
 		FILE* _fp = fopen(_sum_file, "w");
 		if (max_element <= 57)
 		{
@@ -1544,14 +1544,14 @@ void DOS::SDos(vector<int> num, string postfix, int max_element, int ISPIN, int 
 	}
 	if (ISPIN == 2 && LORBIT == 10)
 	{
-		char sum_file1[50], sum_file2[50], _sum_file1[50], _sum_file2[50];
-		sprintf(sum_file1, "PDOS_SUM_UP_%s.dat", postfix.c_str());
+		char sum_file1[256], sum_file2[256], _sum_file1[256], _sum_file2[256];
+		snprintf(sum_file1, sizeof(sum_file1), "PDOS_SUM_UP_%s.dat", postfix.c_str());
 		FILE* fp1 = fopen(sum_file1, "w");
-		sprintf(sum_file2, "PDOS_SUM_DW_%s.dat", postfix.c_str());
+		snprintf(sum_file2, sizeof(sum_file2), "PDOS_SUM_DW_%s.dat", postfix.c_str());
 		FILE* fp2 = fopen(sum_file2, "w");
-		sprintf(_sum_file1, "IPDOS_SUM_UP_%s.dat", postfix.c_str());
+		snprintf(_sum_file1, sizeof(_sum_file1), "IPDOS_SUM_UP_%s.dat", postfix.c_str());
 		FILE* _fp1 = fopen(_sum_file1, "w");
-		sprintf(_sum_file2, "IPDOS_SUM_UP_%s.dat", postfix.c_str());
+		snprintf(_sum_file2, sizeof(_sum_file2), "IPDOS_SUM_UP_%s.dat", postfix.c_str());
 		FILE* _fp2 = fopen(_sum_file2, "w");
 		if (max_element <= 57)
 		{
@@ -1674,14 +1674,14 @@ void DOS::SDos(vector<int> num, string postfix, int max_element, int ISPIN, int 
 	}
 	if (ISPIN == 2 && LORBIT == 11)
 	{
-		char sum_file1[50], sum_file2[50], _sum_file1[50], _sum_file2[50];
-		sprintf(sum_file1, "PDOS_SUM_UP_%s.dat", postfix.c_str());
+		char sum_file1[256], sum_file2[256], _sum_file1[256], _sum_file2[256];
+		snprintf(sum_file1, sizeof(sum_file1), "PDOS_SUM_UP_%s.dat", postfix.c_str());
 		FILE* fp1 = fopen(sum_file1, "w");
-		sprintf(sum_file2, "PDOS_SUM_DW_%s.dat", postfix.c_str());
+		snprintf(sum_file2, sizeof(sum_file2), "PDOS_SUM_DW_%s.dat", postfix.c_str());
 		FILE* fp2 = fopen(sum_file2, "w");
-		sprintf(_sum_file1, "IPDOS_SUM_UP_%s.dat", postfix.c_str());
+		snprintf(_sum_file1, sizeof(_sum_file1), "IPDOS_SUM_UP_%s.dat", postfix.c_str());
 		FILE* _fp1 = fopen(_sum_file1, "w");
-		sprintf(_sum_file2, "IPDOS_SUM_UP_%s.dat", postfix.c_str());
+		snprintf(_sum_file2, sizeof(_sum_file2), "IPDOS_SUM_UP_%s.dat", postfix.c_str());
 		FILE* _fp2 = fopen(_sum_file2, "w");
 		if (max_element <= 57)
 		{

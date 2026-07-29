@@ -276,7 +276,8 @@ void getAtomNum(char elemsym[3],    // String to store Element name
 	"Mt"  // 109
 	};
 
-	int i, j;
+	int j;
+	elemnum = 0;
 	for (j = 0; j < 109; j++) {
 		if (strcmp(elemsym, atomstr[j]) == 0 || (atoi(elemsym) == j && j != 0)) {
 			elemnum = j; break;
@@ -400,6 +401,10 @@ void getAtomSym(const int& elemnum,     // atomic number
 	"Mt"  // 109
 	};
 
+	if (elemnum < 0 || elemnum > 109) {
+		strcpy(elemsym, atomstr[0]);
+		return;
+	}
 	strcpy(elemsym, atomstr[elemnum]);
 }
 
@@ -574,7 +579,7 @@ int readposcar(FILE* fp,
 				}
 
 				if (pos == 9999) break;
-				sscanf(tline, "%s", elemsym[i]);
+				sscanf(tline, "%2s", elemsym[i]);
 				for (j = 0; j < strlen(elemsym[i]); j++) {
 					tline[pos + j] = ' ';
 				}
@@ -598,7 +603,7 @@ int readposcar(FILE* fp,
 						pos = j; break;
 					}
 				}
-				sscanf(tline, "%s", elemnumstr[i]);
+				sscanf(tline, "%4s", elemnumstr[i]);
 				for (j = 0; j < strlen(elemnumstr[i]); j++) {
 					tline[pos + j] = ' ';
 				}
@@ -609,6 +614,10 @@ int readposcar(FILE* fp,
 					fclose(fp); exit(1);
 				}
 				nant[0] += typenum[i];  //Total number of atoms
+				if (nant[0] > MAX_NATOM) {
+					printf("Error: number of atoms exceeds the limit of %i.\n", MAX_NATOM);
+					fclose(fp); exit(1);
+				}
 			}
 
 			continue;
@@ -616,7 +625,7 @@ int readposcar(FILE* fp,
 
 		// In case of Selective Dynamic
 		if (iline == 8) { // In normal case, line 9 is atom position 
-			sscanf(tline, "%s", str);
+			sscanf(tline, "%9s", str);
 			if (str[0] == 'S' || str[0] == 's')
 			{
 				flag = 0; ifix = 0; iflg = 0; //Selective dynamics
@@ -637,7 +646,7 @@ int readposcar(FILE* fp,
 		// read coordinates or atomic postions 
 		if (flag == 0) {         // In selective case, line 10 is atomic position 
 			//if( iline == 9 ){  // In selective case, line 9  is coordinate system
-			sscanf(tline, "%s", str);
+			sscanf(tline, "%9s", str);
 			if (str[0] == 'D' || str[0] == 'd')
 			{
 				iflg = 0;
@@ -839,7 +848,7 @@ int readposcar(FILE* fp, POSCAR& poscar)
 				}
 
 				if (pos == 9999) break;
-				sscanf(tline, "%s", poscar.elemsym[i]);
+				sscanf(tline, "%2s", poscar.elemsym[i]);
 				for (j = 0; j < strlen(poscar.elemsym[i]); j++) {
 					tline[pos + j] = ' ';
 				}
@@ -863,7 +872,7 @@ int readposcar(FILE* fp, POSCAR& poscar)
 						pos = j; break;
 					}
 				}
-				sscanf(tline, "%s", elemnumstr[i]);
+				sscanf(tline, "%4s", elemnumstr[i]);
 				for (j = 0; j < strlen(elemnumstr[i]); j++) {
 					tline[pos + j] = ' ';
 				}
@@ -874,6 +883,10 @@ int readposcar(FILE* fp, POSCAR& poscar)
 					fclose(fp); exit(1);
 				}
 				poscar.nant[0] += poscar.typenum[i];  //Total number of atoms
+				if (poscar.nant[0] > MAX_NATOM) {
+					printf("Error: number of atoms exceeds the limit of %i.\n", MAX_NATOM);
+					fclose(fp); exit(1);
+				}
 			}
 
 			continue;
@@ -881,7 +894,7 @@ int readposcar(FILE* fp, POSCAR& poscar)
 
 		// In case of Selective Dynamic
 		if (iline == 8) { // In normal case, line 9 is atom position 
-			sscanf(tline, "%s", str);
+			sscanf(tline, "%9s", str);
 			if (str[0] == 'S' || str[0] == 's')
 			{
 				flag = 0; poscar.ifix = 0; poscar.iflg = 0; //Selective dynamics
@@ -902,7 +915,7 @@ int readposcar(FILE* fp, POSCAR& poscar)
 		// read coordinates or atomic postions 
 		if (flag == 0) {         // In selective case, line 10 is atomic position 
 			//if( iline == 9 ){  // In selective case, line 9  is coordinate system
-			sscanf(tline, "%s", str);
+			sscanf(tline, "%9s", str);
 			if (str[0] == 'D' || str[0] == 'd')
 			{
 				poscar.iflg = 0;

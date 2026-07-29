@@ -240,9 +240,9 @@ vector<double> BAND::getkpointsline(double vec[3][3])
 			continue;
 		if (line > 4)
 		{
-			char la[] = "XX";
+			char la[64] = "XX";
 			vector<double> hs(3, 0);
-			sscanf(buf, "%lf%lf%lf%s", &hs[0], &hs[1], &hs[2], la);
+			sscanf(buf, "%lf%lf%lf%63s", &hs[0], &hs[1], &hs[2], la);
 			high_symmetry.push_back(hs);
 			label.push_back(la);
 		}
@@ -259,6 +259,13 @@ vector<double> BAND::getkpointsline(double vec[3][3])
 			carts_kpt[i][j] = p[0] * rec_vec[0][j] + p[1] * rec_vec[1][j] + p[2] * rec_vec[2][j];
 		}
 	}
+	if (this->num_kpts <= 0)
+	{
+		printf("No k-points were read, check EIGENVAL and NEWKPATH!\n");
+		return kline;
+	}
+	if (point <= 0)
+		point = this->num_kpts;
 	kline.resize(this->num_kpts);
 	kline[0] = 0;
 	vector<double> delta;
@@ -309,9 +316,9 @@ vector<double> BAND::hse_getkpointsline(int nkpts, vector<vector<double> > kcoor
 			continue;
 		if (line > 4)
 		{
-			char la[] = "XX";
+			char la[64] = "XX";
 			vector<double> hs(3, 0);
-			sscanf(buf, "%lf%lf%lf%s", &hs[0], &hs[1], &hs[2], la);
+			sscanf(buf, "%lf%lf%lf%63s", &hs[0], &hs[1], &hs[2], la);
 			high_symmetry.push_back(hs);
 			label.push_back(la);
 		}
@@ -391,9 +398,9 @@ void BAND::basicband(int ISPIN, vector<double> kline, double efermi)
 				continue;
 			if (strspn(buf, " \t\n") == strlen(buf))
 				break;
-			string s;
+			char s[1024];
 			double d;
-			sscanf(buf, "%s%lf", s.c_str(), &d);
+			sscanf(buf, "%1023s%lf", s, &d);
 			dis.push_back(d);
 		}
 		fclose(fpk);
@@ -450,9 +457,9 @@ void BAND::basicband(int ISPIN, vector<double> kline, double efermi)
 				continue;
 			if (strspn(buf, " \t\n") == strlen(buf))
 				break;
-			string s;
+			char s[1024];
 			double d;
-			sscanf(buf, "%s%lf", s.c_str(), &d);
+			sscanf(buf, "%1023s%lf", s, &d);
 			dis.push_back(d);
 		}
 		fclose(fpk);
@@ -512,11 +519,11 @@ void BAND::Aband(int num, const char elemlabel[], int headind, int ISPIN, int LO
 	}
 	if (ISPIN == 1)
 	{
-		char file[20];
+		char file[64];
 		if (elemlabel == NULL)
-			sprintf(file, "PBAND_A%d.dat", num);
+			snprintf(file, sizeof(file), "PBAND_A%d.dat", num);
 		else
-			sprintf(file, "PBAND_%s%d.dat", elemlabel, num - headind);
+			snprintf(file, sizeof(file), "PBAND_%s%d.dat", elemlabel, num - headind);
 		FILE* fp = fopen(file, "w");
 		if (LORBIT == 10)
 		{
@@ -651,17 +658,17 @@ void BAND::Aband(int num, const char elemlabel[], int headind, int ISPIN, int LO
 	}
 	else if (ISPIN == 2)
 	{
-		char file1[20];
-		char file2[20];
+		char file1[64];
+		char file2[64];
 		if (elemlabel == NULL)
 		{
-			sprintf(file1, "PBAND_A%d_UP.dat", num);
-			sprintf(file2, "PBAND_A%d_DW.dat", num);
+			snprintf(file1, sizeof(file1), "PBAND_A%d_UP.dat", num);
+			snprintf(file2, sizeof(file2), "PBAND_A%d_DW.dat", num);
 		}
 		else
 		{
-			sprintf(file1, "PBAND_%s%d_UP.dat", elemlabel, num - headind);
-			sprintf(file2, "PBAND_%s%d_DW.dat", elemlabel, num - headind);
+			snprintf(file1, sizeof(file1), "PBAND_%s%d_UP.dat", elemlabel, num - headind);
+			snprintf(file2, sizeof(file2), "PBAND_%s%d_DW.dat", elemlabel, num - headind);
 		}
 		FILE* fp1 = fopen(file1, "w");
 		FILE* fp2 = fopen(file2, "w");
@@ -879,7 +886,7 @@ void BAND::Eband(vector<string> element, int typenum[], char elemsym[][3], int n
 			{
 				char(*file)[20];
 				file = new char[nant[0]][20];
-				sprintf(file[m], "PBAND_%s.dat", elemsym[m]);
+				snprintf(file[m], sizeof(file[m]), "PBAND_%s.dat", elemsym[m]);
 				FILE* fp = fopen(file[m], "w");
 				if (LORBIT == 10)
 				{
@@ -1054,9 +1061,9 @@ void BAND::Eband(vector<string> element, int typenum[], char elemsym[][3], int n
 			}
 			else if (ISPIN == 2)
 			{
-				sprintf(file1[m], "PBAND_%s_UP.dat", elemsym[m]);
+				snprintf(file1[m], sizeof(file1[m]), "PBAND_%s_UP.dat", elemsym[m]);
 				FILE* fp1 = fopen(file1[m], "w");
-				sprintf(file2[m], "PBAND_%s_DW.dat", elemsym[m]);
+				snprintf(file2[m], sizeof(file2[m]), "PBAND_%s_DW.dat", elemsym[m]);
 				FILE* fp2 = fopen(file2[m], "w");
 				if (LORBIT == 10)
 				{
@@ -1316,8 +1323,8 @@ void BAND::Sband(vector<int> num, string postfix, int max_element, int ISPIN, in
 {
 	if (ISPIN == 1)
 	{
-		char sum_file[50];
-		sprintf(sum_file, "PBAND_SUM_%s.dat", postfix.c_str());
+		char sum_file[256];
+		snprintf(sum_file, sizeof(sum_file), "PBAND_SUM_%s.dat", postfix.c_str());
 		FILE* fp = fopen(sum_file, "w");
 		if (LORBIT == 10)
 		{
@@ -1492,11 +1499,11 @@ void BAND::Sband(vector<int> num, string postfix, int max_element, int ISPIN, in
 	}
 	else if (ISPIN == 2)
 	{
-		char sum_file1[50];
-		char sum_file2[50];
-		sprintf(sum_file1, "PBAND_SUM_UP_%s.dat", postfix.c_str());
+		char sum_file1[256];
+		char sum_file2[256];
+		snprintf(sum_file1, sizeof(sum_file1), "PBAND_SUM_UP_%s.dat", postfix.c_str());
 		FILE* fp1 = fopen(sum_file1, "w");
-		sprintf(sum_file2, "PBAND_SUM_DW_%s.dat", postfix.c_str());
+		snprintf(sum_file2, sizeof(sum_file2), "PBAND_SUM_DW_%s.dat", postfix.c_str());
 		FILE* fp2 = fopen(sum_file2, "w");
 		if (LORBIT == 10)
 		{
@@ -2620,7 +2627,7 @@ void BAND::getband(int argc, char* argv[])
 			for (int j = 0; j < typenum[i]; j++)
 			{
 				char elem[20];
-				sprintf(elem, "%s%d", elemsym[i], j + 1);
+				snprintf(elem, sizeof(elem), "%s%d", elemsym[i], j + 1);
 				elemlabel.push_back(elem);
 			}
 		}
@@ -2712,7 +2719,7 @@ void BAND::getband(int argc, char* argv[])
 			{
 				double pos[3];
 				char label[10];
-				sscanf(buf, "%lf%lf%lf%s", &pos[0], &pos[1], &pos[2], label);
+				sscanf(buf, "%lf%lf%lf%9s", &pos[0], &pos[1], &pos[2], label);
 				point p(pos, label);
 				kp.push_back(p);
 			}

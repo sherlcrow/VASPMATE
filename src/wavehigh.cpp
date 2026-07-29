@@ -594,10 +594,10 @@ namespace ionizing {
 		}
 
 		if (0 == mode) {
-			sprintf(out_file_name, "%s%s", prefix, "_IMAG.vasp");
+			snprintf(out_file_name, sizeof(out_file_name), "%s%s", prefix, "_IMAG.vasp");
 		}
 		else {
-			sprintf(out_file_name, "%s%s", prefix, "_REAL.vasp");
+			snprintf(out_file_name, sizeof(out_file_name), "%s%s", prefix, "_REAL.vasp");
 		}
 
 		std::ofstream out(out_file_name);
@@ -608,7 +608,7 @@ namespace ionizing {
 			ny = phi.dimension(1),
 			nz = phi.dimension(2);
 		char line[1 << 20]; // buffer size == 10M
-		sprintf(line, "%5d%5d%5d\n", nx, ny, nz);
+		snprintf(line, sizeof(line), "%5d%5d%5d\n", nx, ny, nz);
 		out << line;
 		strcpy(line, "");
 
