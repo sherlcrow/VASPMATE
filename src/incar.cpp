@@ -26,6 +26,43 @@ void print_global(FILE* fp)
 	fprintf(fp, " # NGZ    = 500         (FFT grid mesh density for nice charge/potential plots)\n");
 	fprintf(fp, "\n");
 }
+
+// Non-self-consistent band structure parameters; lorbit selects the resolution
+// of the projected DOS (10: per orbital, 11: per magnetic quantum number).
+static void print_bandstructure(FILE* fp, int lorbit)
+{
+	fprintf(fp, "Global Parameters\n");
+	fprintf(fp, " ISTART =  1            (Read existing wavefunction; if there)\n");
+	fprintf(fp, " # ISPIN =  1            (Spin polarised DFT)\n");
+	fprintf(fp, " ICHARG =  11         (Non-self-consistent: GGA/LDA band structures)\n");
+	fprintf(fp, " LREAL  = .FALSE.       (Projection operators: automatic)\n");
+	fprintf(fp, " ENCUT  =  520        (Cut-off energy for plane wave basis set, in eV)\n");
+	fprintf(fp, " PREC   =  Accurate       (Precision level)\n");
+	fprintf(fp, " #LWAVE  = .TRUE.        (Write WAVECAR or not)\n");
+	fprintf(fp, " #LCHARG = .TRUE.        (Write CHGCAR or not)\n");
+	fprintf(fp, " ADDGRID= .TRUE.        (Increase grid; helps GGA convergence)\n");
+	fprintf(fp, " # LVTOT  = .TRUE.      (Write total electrostatic potential into LOCPOT or not)\n");
+	fprintf(fp, " # LVHAR  = .TRUE.      (Write ionic + Hartree electrostatic potential into LOCPOT or not)\n");
+	fprintf(fp, " # NELECT =             (No. of electrons: charged cells; be careful)\n");
+	fprintf(fp, " # LPLANE = .TRUE.      (Real space distribution; supercells)\n");
+	fprintf(fp, " #NPAR   = 4           (Max is no. nodes; don't set for hybrids)\n");
+	fprintf(fp, " # NWRITE = 2           (Medium-level output)\n");
+	fprintf(fp, " # KPAR   = 2           (Divides k-grid into separate groups)\n");
+	fprintf(fp, " # NGX    = 500         (FFT grid mesh density for nice charge/potential plots)\n");
+	fprintf(fp, " # NGY    = 500         (FFT grid mesh density for nice charge/potential plots)\n");
+	fprintf(fp, " # NGZ    = 500         (FFT grid mesh density for nice charge/potential plots)\n");
+	fprintf(fp, "#Static State Calculation							     			\n");
+	fprintf(fp, "NSW    =  0          (number of ionic steps)                             \n");
+	fprintf(fp, "ISMEAR =  0            (gaussian smearing method)              \n");
+	fprintf(fp, "SIGMA  =  0.1         (please check the width of the smearing)\n");
+	fprintf(fp, "IBRION =  -1            (Algorithm: 0-MD; 1-Quasi-New; 2-CG)                \n");
+	fprintf(fp, "LORBIT =  %-2d           (PAW radii for projected DOS)           \n", lorbit);
+	fprintf(fp, "#NEDOS  =  2001         (DOSCAR points)                         \n");
+	fprintf(fp, "NELM   =  60           (Max electronic SCF steps)              \n");
+	fprintf(fp, "        (SCF energy convergence; in eV)         \n");
+	fprintf(fp, "EDIFF  =  1E-06                                                           \n");
+	fprintf(fp, "EDIFFG = -2E-2      (Ionic convergence; eV/AA)                          \n");
+}
 string write_INCAR(int argc, char* argv[])
 {
 	std::string filename = "incar_";
@@ -226,70 +263,10 @@ string write_INCAR(int argc, char* argv[])
 			fprintf(fp, "IOPT   =  2            (CG = Conjugate Gradient)                                               \n");
 		}
 		if (!strcmp(argv[i], "pbs")) {
-			fprintf(fp, "Global Parameters\n");
-			fprintf(fp, " ISTART =  1            (Read existing wavefunction; if there)\n");
-			fprintf(fp, " # ISPIN =  1            (Spin polarised DFT)\n");
-			fprintf(fp, " ICHARG =  11         (Non-self-consistent: GGA/LDA band structures)\n");
-			fprintf(fp, " LREAL  = .FALSE.       (Projection operators: automatic)\n");
-			fprintf(fp, " ENCUT  =  520        (Cut-off energy for plane wave basis set, in eV)\n");
-			fprintf(fp, " PREC   =  Accurate       (Precision level)\n");
-			fprintf(fp, " #LWAVE  = .TRUE.        (Write WAVECAR or not)\n");
-			fprintf(fp, " #LCHARG = .TRUE.        (Write CHGCAR or not)\n");
-			fprintf(fp, " ADDGRID= .TRUE.        (Increase grid; helps GGA convergence)\n");
-			fprintf(fp, " # LVTOT  = .TRUE.      (Write total electrostatic potential into LOCPOT or not)\n");
-			fprintf(fp, " # LVHAR  = .TRUE.      (Write ionic + Hartree electrostatic potential into LOCPOT or not)\n");
-			fprintf(fp, " # NELECT =             (No. of electrons: charged cells; be careful)\n");
-			fprintf(fp, " # LPLANE = .TRUE.      (Real space distribution; supercells)\n");
-			fprintf(fp, " #NPAR   = 4           (Max is no. nodes; don't set for hybrids)\n");
-			fprintf(fp, " # NWRITE = 2           (Medium-level output)\n");
-			fprintf(fp, " # KPAR   = 2           (Divides k-grid into separate groups)\n");
-			fprintf(fp, " # NGX    = 500         (FFT grid mesh density for nice charge/potential plots)\n");
-			fprintf(fp, " # NGY    = 500         (FFT grid mesh density for nice charge/potential plots)\n");
-			fprintf(fp, " # NGZ    = 500         (FFT grid mesh density for nice charge/potential plots)\n");
-			fprintf(fp, "#Static State Calculation							     			\n");
-			fprintf(fp, "NSW    =  0          (number of ionic steps)                             \n");
-			fprintf(fp, "ISMEAR =  0            (gaussian smearing method)              \n");
-			fprintf(fp, "SIGMA  =  0.1         (please check the width of the smearing)\n");
-			fprintf(fp, "IBRION =  -1            (Algorithm: 0-MD; 1-Quasi-New; 2-CG)                \n");
-			fprintf(fp, "LORBIT =  11           (PAW radii for projected DOS)           \n");
-			fprintf(fp, "#NEDOS  =  2001         (DOSCAR points)                         \n");
-			fprintf(fp, "NELM   =  60           (Max electronic SCF steps)              \n");
-			fprintf(fp, "        (SCF energy convergence; in eV)         \n");
-			fprintf(fp, "EDIFF  =  1E-06                                                           \n");
-			fprintf(fp, "EDIFFG = -2E-2      (Ionic convergence; eV/AA)                          \n");
+			print_bandstructure(fp, 11);
 		}
 		if (!strcmp(argv[i], "bbs")) {
-			fprintf(fp, "Global Parameters\n");
-			fprintf(fp, " ISTART =  1            (Read existing wavefunction; if there)\n");
-			fprintf(fp, " # ISPIN =  1            (Spin polarised DFT)\n");
-			fprintf(fp, " ICHARG =  11         (Non-self-consistent: GGA/LDA band structures)\n");
-			fprintf(fp, " LREAL  = .FALSE.       (Projection operators: automatic)\n");
-			fprintf(fp, " ENCUT  =  520        (Cut-off energy for plane wave basis set, in eV)\n");
-			fprintf(fp, " PREC   =  Accurate       (Precision level)\n");
-			fprintf(fp, " #LWAVE  = .TRUE.        (Write WAVECAR or not)\n");
-			fprintf(fp, " #LCHARG = .TRUE.        (Write CHGCAR or not)\n");
-			fprintf(fp, " ADDGRID= .TRUE.        (Increase grid; helps GGA convergence)\n");
-			fprintf(fp, " # LVTOT  = .TRUE.      (Write total electrostatic potential into LOCPOT or not)\n");
-			fprintf(fp, " # LVHAR  = .TRUE.      (Write ionic + Hartree electrostatic potential into LOCPOT or not)\n");
-			fprintf(fp, " # NELECT =             (No. of electrons: charged cells; be careful)\n");
-			fprintf(fp, " # LPLANE = .TRUE.      (Real space distribution; supercells)\n");
-			fprintf(fp, " #NPAR   = 4           (Max is no. nodes; don't set for hybrids)\n");
-			fprintf(fp, " # NWRITE = 2           (Medium-level output)\n");
-			fprintf(fp, " # KPAR   = 2           (Divides k-grid into separate groups)\n");
-			fprintf(fp, " # NGX    = 500         (FFT grid mesh density for nice charge/potential plots)\n");
-			fprintf(fp, " # NGY    = 500         (FFT grid mesh density for nice charge/potential plots)\n");
-			fprintf(fp, " # NGZ    = 500         (FFT grid mesh density for nice charge/potential plots)\n");
-			fprintf(fp, "#Static State Calculation							     			\n");
-			fprintf(fp, "NSW    =  0          (number of ionic steps)                             \n");
-			fprintf(fp, "ISMEAR =  0            (gaussian smearing method)              \n");
-			fprintf(fp, "SIGMA  =  0.1         (please check the width of the smearing)\n");
-			fprintf(fp, "IBRION =  -1            (Algorithm: 0-MD; 1-Quasi-New; 2-CG)                \n");
-			fprintf(fp, "LORBIT =  10           (PAW radii for projected DOS)           \n");
-			fprintf(fp, "#NEDOS  =  2001         (DOSCAR points)                         \n");
-			fprintf(fp, "NELM   =  60           (Max electronic SCF steps)              \n");
-			fprintf(fp, "        (SCF energy convergence; in eV)         \n");
-			fprintf(fp, "EDIFF  =  1E-06                                                           \n");
-			fprintf(fp, "EDIFFG = -2E-2      (Ionic convergence; eV/AA)                          \n");
+			print_bandstructure(fp, 10);
 		}
 		if (!strcmp(argv[i], "dos")) {
 			fprintf(fp, "#Density of States\n");
