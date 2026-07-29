@@ -1,0 +1,45 @@
+Unit tests for VASPMATE
+=======================
+
+Before this directory existed the repository had no automated tests, so every
+module was at 0% coverage.  Most sources (band.cpp, dos.cpp, structure_operator.cpp,
+read_write.cpp, ...) are driven by VASP output files and global state, so the first
+batch of tests targets the self-contained numeric/string helper modules that the
+rest of the code depends on:
+
+  src/tools.cpp      - vector/matrix helpers, string helpers, expression parser,
+                       tricubic interpolation
+  src/stringops.cpp  - trim helpers
+  src/Binomial.cpp   - least-squares polynomial fitting
+
+Running the tests
+-----------------
+
+  make -C tests            # build and run
+  make -C tests coverage   # run with --coverage and print a gcov line report
+  make -C tests clean
+
+Requirements: g++ with C++11 and the fftw3 headers (needed by include/base.h).
+If fftw3.h is not in /usr/include, pass FFTW_INCLUDE=/path/to/include.
+
+Current line coverage of the tested modules (gcov):
+
+  src/tools.cpp      ~88%
+  src/stringops.cpp   100%
+  src/Binomial.cpp    100%
+
+Adding a test
+-------------
+
+Tests use the tiny header-only harness in tests/test_framework.h (no external
+dependency):
+
+  #include "test_framework.h"
+
+  TEST(my_test_name) {
+    EXPECT_EQ(2, 1 + 1);
+    EXPECT_NEAR(0.5, 1.0 / 2.0, 1e-12);
+    EXPECT_TRUE(true);
+  }
+
+Add the new .cpp file to TEST_SRC in tests/makefile.
